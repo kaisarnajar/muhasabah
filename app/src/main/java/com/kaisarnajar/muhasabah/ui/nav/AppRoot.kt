@@ -32,8 +32,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -53,7 +56,13 @@ import androidx.navigation.toRoute
 import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.LocalSnackbar
 import com.kaisarnajar.muhasabah.ui.auth.LoginScreen
+import com.kaisarnajar.muhasabah.ui.deen.AzkaarScreen
 import com.kaisarnajar.muhasabah.ui.deen.CheckInScreen
+import com.kaisarnajar.muhasabah.ui.deen.DuasScreen
+import com.kaisarnajar.muhasabah.ui.deen.EventsScreen
+import com.kaisarnajar.muhasabah.ui.deen.HabitsScreen
+import com.kaisarnajar.muhasabah.ui.deen.RegisterScreen
+import com.kaisarnajar.muhasabah.ui.deen.StatisticsScreen
 import com.kaisarnajar.muhasabah.ui.home.HomeScreen
 import com.kaisarnajar.muhasabah.ui.money.MoneyScreen
 import com.kaisarnajar.muhasabah.ui.money.PersonScreen
@@ -100,6 +109,7 @@ private fun SignedIn() {
     val navigator = remember(nav) { Navigator({ nav.navigate(it) { launchSingleTop = true } }, { nav.popBackStack() }) }
     val colors = AppTheme.colors
     val calm = AppTheme.reducedMotion
+    var lastTab by rememberSaveable { mutableStateOf(tabs.first().label) }
     CompositionLocalProvider(LocalSnackbar provides snackbar, LocalNavigator provides navigator) {
         Scaffold(
             containerColor = colors.background,
@@ -110,7 +120,12 @@ private fun SignedIn() {
                 val density = LocalDensity.current
                 val fitted = Density(density.density, density.fontScale.coerceAtMost(MAX_TAB_SCALE))
                 CompositionLocalProvider(LocalDensity provides fitted) {
-                    Tabs(entry?.destination) { nav.openTab(it.route) }
+                    val here = tabs.find { entry?.destination.shows(it) }
+                    if (here != null) lastTab = here.label
+                    Tabs(lastTab) { tab ->
+                        // The lit tab leads back to its first screen.
+                        if (tab.label != lastTab || !nav.popBackStack(tab.route::class, inclusive = false)) nav.openTab(tab.route)
+                    }
                 }
             },
         ) { padding ->
@@ -129,20 +144,28 @@ private fun SignedIn() {
                 composable<TasksRoute> { TasksScreen(it.toRoute<TasksRoute>().view) }
                 composable<MoneyRoute> { MoneyScreen(it.toRoute<MoneyRoute>().ledger) }
                 composable<PersonRoute> { PersonScreen(it.toRoute<PersonRoute>().id) }
+                composable<StatisticsRoute> { StatisticsScreen() }
+                composable<RegisterRoute> { RegisterScreen() }
+                composable<AzkaarRoute> { AzkaarScreen(it.toRoute<AzkaarRoute>().sleeping) }
+                composable<DuasRoute> { DuasScreen() }
+                composable<EventsRoute> { EventsScreen() }
+                composable<HabitsRoute> { HabitsScreen() }
                 composable<MoreRoute> { ComingScreen("More", showSignOut = true) }
             }
         }
     }
 }
 
+private fun NavDestination?.shows(tab: Tab) = this?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
+
 private const val MAX_TAB_SCALE = 1.4f
 
 @Composable
-private fun Tabs(current: NavDestination?, open: (Tab) -> Unit) {
+private fun Tabs(current: String, open: (Tab) -> Unit) {
     val colors = AppTheme.colors
     NavigationBar(containerColor = colors.surface, tonalElevation = 0.dp) {
         tabs.forEach { tab ->
-            val selected = current?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
+            val selected = tab.label == current
             NavigationBarItem(
                 selected = selected,
                 onClick = { open(tab) },
