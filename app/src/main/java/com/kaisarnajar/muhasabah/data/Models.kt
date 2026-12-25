@@ -91,36 +91,81 @@ data class SpiritualHistoryDay(
 @Serializable
 data class StatusRequest(val status: String)
 
+/** Anything the API keeps in a list. */
+interface Record {
+    val id: Int
+}
+
+@Serializable
+data class SpiritualHabit(override val id: Int, val name: String, val isPrayer: Boolean, val isDefault: Boolean, val isOptional: Boolean) : Record
+
 @Serializable
 data class Dua(
-    val id: Int,
+    override val id: Int,
     val title: String,
     val content: String,
     val translation: String?,
     val category: String,
     val createdAt: Moment,
-)
+) : Record
 
 // --- Tasks ---
 
 @Serializable
 data class Task(
-    val id: Int,
+    override val id: Int,
     val title: String,
     val isCompleted: Boolean,
     val targetDate: Day?,
     val category: String,
     val createdAt: Moment,
-)
+) : Record
 
 @Serializable
-data class Tracker(val id: Int, val title: String, val lastDone: Day?, val createdAt: Moment)
+data class Tracker(override val id: Int, val title: String, val lastDone: Day?, val createdAt: Moment) : Record
+
+@Serializable
+data class WeekendTask(override val id: Int, val title: String, val order: Int, val logs: List<WeekMark>) : Record
+
+/** Whether a weekend task was done in the week that begins on [weekStartDate], a Monday. */
+@Serializable
+data class WeekMark(val weekStartDate: Day, val status: String)
+
+// --- Money ---
+
+@Serializable
+data class Transaction(
+    override val id: Int,
+    val amount: Money,
+    val description: String,
+    val category: String,
+    val type: String,
+    val date: Day,
+    val createdAt: Moment,
+) : Record {
+    val isIncome: Boolean get() = type == "INCOME"
+}
+
+@Serializable
+data class Person(override val id: Int, val name: String, val netBalance: Money, val records: List<DebtRecord>) : Record
+
+@Serializable
+data class DebtRecord(
+    val id: Int,
+    val personId: Int,
+    val amount: Money,
+    val type: String,
+    val status: String,
+    val notes: String?,
+    val date: Day,
+    val createdAt: Moment,
+)
 
 // --- Goals ---
 
 @Serializable
 data class Goal(
-    val id: Int,
+    override val id: Int,
     val title: String,
     val description: String?,
     val category: String,
@@ -131,7 +176,87 @@ data class Goal(
     val isTopGoal: Boolean,
     val reminders: Boolean,
     val createdAt: Moment,
-)
+) : Record
+
+@Serializable
+data class JournalEntry(
+    override val id: Int,
+    val category: String,
+    val content: String,
+    val subject: String?,
+    val project: String?,
+    val ticketId: String?,
+    val workType: String?,
+    val duration: String?,
+    val location: String?,
+    val activity: String?,
+    val tag: String?,
+    val isPinned: Boolean,
+    val date: Day,
+    val createdAt: Moment,
+) : Record
+
+// --- Library ---
+
+@Serializable
+data class Folder(override val id: Int, val name: String, val createdAt: Moment) : Record
+
+@Serializable
+data class Note(
+    override val id: Int,
+    val folderId: Int?,
+    val title: String,
+    val content: String,
+    val isPinned: Boolean,
+    val createdAt: Moment,
+    val updatedAt: Moment,
+) : Record
+
+@Serializable
+data class Book(
+    override val id: Int,
+    val folderId: Int?,
+    val title: String,
+    val author: String?,
+    val driveLink: String?,
+    val notes: String?,
+    val date: Day,
+    val createdAt: Moment,
+) : Record
+
+@Serializable
+data class Document(
+    override val id: Int,
+    val folderId: Int?,
+    val title: String,
+    val link: String?,
+    val notes: String?,
+    val date: Day,
+    val createdAt: Moment,
+) : Record
+
+// --- Health and focus ---
+
+@Serializable
+data class FitnessLog(
+    override val id: Int,
+    val activity: String,
+    val duration: Int,
+    val distance: Money?,
+    val notes: String?,
+    val muscleGroup: String?,
+    val exercisesCount: Int?,
+    val setsCount: Int?,
+    val repsCount: Int?,
+    val date: Day,
+    val createdAt: Moment,
+) : Record
+
+@Serializable
+data class RelapseLog(override val id: Int, val date: Moment, val notes: String?, val createdAt: Moment) : Record
+
+@Serializable
+data class FocusSession(override val id: Int, val duration: Int, val label: String?, val completedAt: Moment) : Record
 
 // --- Home ---
 

@@ -6,10 +6,13 @@ import androidx.room.Room
 import com.kaisarnajar.muhasabah.data.KeystoreTokenCipher
 import com.kaisarnajar.muhasabah.data.MuhasabahApi
 import com.kaisarnajar.muhasabah.data.SessionStore
+import com.kaisarnajar.muhasabah.data.StaticContent
 import com.kaisarnajar.muhasabah.data.cache.CacheDatabase
 import com.kaisarnajar.muhasabah.data.cache.CachedResource
 import com.kaisarnajar.muhasabah.data.createApi
+import com.kaisarnajar.muhasabah.data.repo.AccountRepository
 import com.kaisarnajar.muhasabah.data.repo.HomeRepository
+import com.kaisarnajar.muhasabah.data.repo.Lists
 import com.kaisarnajar.muhasabah.data.repo.Resources
 import com.kaisarnajar.muhasabah.data.repo.SessionRepository
 import com.kaisarnajar.muhasabah.domain.AppClock
@@ -46,6 +49,15 @@ class AppContainer(context: Context) {
 
     val session: SessionRepository = SessionRepository(api, sessionStore, clock, clearAccountData = { database.cache().clear() })
     val home = HomeRepository(api, resources, clock)
+    // Home shows a part of every list, so it follows each change.
+    val lists = Lists(api, resources, clock) { scope.launch { home.dashboard.refresh() } }
+    val account = AccountRepository(api, sessionStore, resources) {
+        scope.launch {
+            home.prayerTimes.refresh()
+            home.dashboard.refresh()
+        }
+    }
+    val content = StaticContent(context.assets)
 
     /** False until it is known whether someone is signed in. */
     val ready = MutableStateFlow(false)
