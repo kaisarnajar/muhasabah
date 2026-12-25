@@ -58,6 +58,12 @@ class LocalServerTest : AppTest() {
     }
     private fun <T : Record> Records<T>.waitGone(match: (T) -> Boolean) = until { server().none(match) }
 
+    /** Saves, and waits for the form to close, as what is behind it can't be pressed before. */
+    private fun save() {
+        press("Save")
+        until { !shown(button("Save")) && !shown(button("Saving")) }
+    }
+
     private fun more(screen: String) {
         press("More")
         find(button(screen))
@@ -79,12 +85,12 @@ class LocalServerTest : AppTest() {
         pressIcon("Add transaction")
         type("Amount", "12.50")
         type("What for", name)
-        press("Save")
+        save()
         assertEquals("12.50", lists.transactions.waitFor { it.description == name }.amount.setScale(2).toPlainString())
         find(button(name))
         press(name)
         type("Amount", "0.99")
-        press("Save")
+        save()
         lists.transactions.waitFor { it.description == name && it.amount.toPlainString() == "0.99" }
         press(name)
         pressIcon("Delete")
@@ -98,13 +104,13 @@ class LocalServerTest : AppTest() {
         press("Ledger")
         pressIcon("Add person")
         type("Name", name)
-        press("Save")
+        save()
         lists.people.waitFor { it.name == name }
         find(button(name))
         press(name)
         pressIcon("Add record")
         type("Amount", "40")
-        press("Save")
+        save()
         val record = lists.people.waitFor { it.name == name && it.records.size == 1 }.records.single()
         press(hasContentDescription("Options for", substring = true))
         press("Mark as paid")
@@ -123,7 +129,7 @@ class LocalServerTest : AppTest() {
         press("Tasks")
         pressIcon("Add task")
         type("Task", name)
-        press("Save")
+        save()
         lists.tasks.waitFor { it.title == name }
         find(hasText(name))
         press(name)
@@ -138,7 +144,7 @@ class LocalServerTest : AppTest() {
         press("Weekend")
         pressIcon("Add weekend task")
         type("Task", name)
-        press("Save")
+        save()
         val id = lists.weekendTasks.waitFor { it.title == name }.id
         val monday = lists.today().monday.minusWeeks(1)
         val mark = hasContentDescription("$name, week of ${monday.short(lists.today())}", substring = true)
@@ -158,7 +164,7 @@ class LocalServerTest : AppTest() {
         press("Regular care")
         pressIcon("Add tracker")
         type("What comes round again?", name)
-        press("Save")
+        save()
         val id = lists.trackers.waitFor { it.title == name }.id
         runBlocking { assertTrue(lists.setTrackerDate(id, lists.today()) is ApiResult.Ok) }
         assertEquals(lists.today(), lists.trackers.waitFor { it.id == id }.lastDone)
@@ -173,11 +179,11 @@ class LocalServerTest : AppTest() {
         more("Goals")
         pressIcon("Add goal")
         type("Goal", name)
-        press("Save")
+        save()
         val id = lists.goals.waitFor { it.title == name }.id
         option(name, "Edit")
         type("Progress in percent", "40")
-        press("Save")
+        save()
         lists.goals.waitFor { it.id == id && it.progress == 40 }
         option(name, "Make main goal")
         lists.goals.waitFor { it.id == id && it.isTopGoal }
@@ -193,7 +199,7 @@ class LocalServerTest : AppTest() {
         pressIcon("Write entry")
         type("Project (optional)", name)
         type("What happened", "It worked.")
-        press("Save")
+        save()
         val id = lists.journal.waitFor { it.content == "It worked." }.id
         press(hasContentDescription("Options for", substring = true))
         press("Pin to top")
@@ -201,7 +207,7 @@ class LocalServerTest : AppTest() {
         press(hasContentDescription("Options for", substring = true))
         press("Edit")
         type("What happened", "It worked twice.")
-        press("Save")
+        save()
         lists.journal.waitFor { it.id == id && it.content == "It worked twice." && it.isPinned }
         runBlocking { assertTrue(lists.journal.delete(id) is ApiResult.Ok) }
         lists.journal.waitGone { it.id == id }
@@ -211,22 +217,22 @@ class LocalServerTest : AppTest() {
         more(screen)
         pressIcon("New folder")
         type("Name", "Folder $name")
-        press("Save")
+        save()
         folders.waitFor { it.name == "Folder $name" }
         pressIcon("Add $one")
         type("Title", name)
         if (link != null) type(link, "https://example.com/a") else type("Note", "test text")
-        press("Save")
+        save()
         items.waitFor { title(it) == name }
         option(name, "Edit")
         type("Title", "$name changed")
-        press("Save")
+        save()
         items.waitFor { title(it) == "$name changed" }
         delete("$name changed")
         items.waitGone { title(it) == "$name changed" }
         option("Folder $name", "Rename")
         type("Name", "Shelf $name")
-        press("Save")
+        save()
         folders.waitFor { it.name == "Shelf $name" }
         delete("Shelf $name", "Delete folder")
         folders.waitGone { it.name == "Shelf $name" }
@@ -247,14 +253,14 @@ class LocalServerTest : AppTest() {
         pressIcon("Add workout")
         type("Minutes", "31")
         type("Notes (optional)", name)
-        press("Save")
+        save()
         val log = lists.fitness.waitFor { it.notes == name }
         assertEquals(31, log.duration)
         find(hasContentDescription("Options for ${log.activity}", substring = true))
         press(hasContentDescription("Options for ${log.activity}", substring = true))
         press("Edit")
         type("Minutes", "32")
-        press("Save")
+        save()
         until { lists.fitness.server().any { it.duration == 32 } }
         runBlocking { assertTrue(lists.fitness.delete(log.id) is ApiResult.Ok) }
         lists.fitness.waitGone { it.id == log.id }
@@ -265,13 +271,13 @@ class LocalServerTest : AppTest() {
         more("Recovery")
         pressIcon("Add log")
         type("Notes (optional)", name)
-        press("Save")
+        save()
         val log = lists.relapses.waitFor { it.notes == name }
         find(hasContentDescription("Options for", substring = true))
         press(hasContentDescription("Options for", substring = true))
         press("Edit")
         type("Notes (optional)", "$name changed")
-        press("Save")
+        save()
         lists.relapses.waitFor { it.id == log.id && it.notes == "$name changed" && it.date == log.date }
         runBlocking { assertTrue(lists.relapses.delete(log.id) is ApiResult.Ok) }
         lists.relapses.waitGone { it.id == log.id }
@@ -284,11 +290,11 @@ class LocalServerTest : AppTest() {
         pressIcon("Add dua")
         type("Title", name)
         type("Dua", "test text")
-        press("Save")
+        save()
         lists.duas.waitFor { it.title == name }
         option(name, "Edit")
         type("Translation (optional)", "changed")
-        press("Save")
+        save()
         lists.duas.waitFor { it.title == name && it.translation == "changed" }
         delete(name)
         lists.duas.waitGone { it.title == name }
@@ -301,7 +307,7 @@ class LocalServerTest : AppTest() {
         press("Edit")
         pressIcon("Add habit")
         type("Habit", name)
-        press("Save")
+        save()
         lists.habits.waitFor { it.name == name }
         delete(name)
         lists.habits.waitGone { it.name == name }
@@ -322,13 +328,14 @@ class LocalServerTest : AppTest() {
         until { !day().habits.first { it.name == "Fajr" }.isCompleted }
         press(hasText("Add") or hasText("Change"))
         type("To verse", "3")
-        press("Save")
+        save()
         until { day().quranMemorization.contains("\"toVerse\":3") }
         press("Change")
         press("Clear")
+        until { !shown(field("To verse")) }
         until { day().quranMemorization.isEmpty() }
         type("Shortcomings", name)
-        press("Save")
+        save()
         until { day().shortcomings == name }
     }
 
@@ -340,7 +347,7 @@ class LocalServerTest : AppTest() {
         type("Name of the place", name)
         type("Latitude", "34.0837")
         type("Longitude", "74.7973")
-        press("Save")
+        save()
         until { runBlocking { container.account.refreshUser() }; container.session.session.value?.user?.settings?.locationName == name }
         assertEquals(34.0837, container.session.session.value!!.user.settings.latitude!!, 0.0)
         until { runBlocking { container.home.prayerTimes.refresh() is ApiResult.Ok } }
@@ -351,7 +358,7 @@ class LocalServerTest : AppTest() {
         more("Timetable")
         pressIcon("Edit timetable")
         type("From Isha till sleep", name)
-        press("Save")
+        save()
         until { runBlocking { container.account.timetable.refresh(); container.account.timetable.get()?.toString().orEmpty().contains(name) } }
     }
 
@@ -361,7 +368,7 @@ class LocalServerTest : AppTest() {
         press(hasText("Profile, prayer times, reminders and privacy"))
         press(hasText("test2@example.com", substring = true))
         type("Name", name)
-        press("Save")
+        save()
         until { runBlocking { container.account.refreshUser() }; container.session.session.value?.user?.name == name }
         assertNotNull(container.session.session.value)
         find(button("Sign out"))
