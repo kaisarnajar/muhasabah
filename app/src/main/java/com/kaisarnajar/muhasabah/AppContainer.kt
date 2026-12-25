@@ -7,6 +7,7 @@ import com.kaisarnajar.muhasabah.data.DeviceStore
 import com.kaisarnajar.muhasabah.data.KeystoreTokenCipher
 import com.kaisarnajar.muhasabah.data.MuhasabahApi
 import com.kaisarnajar.muhasabah.data.SessionStore
+import com.kaisarnajar.muhasabah.data.TokenCipher
 import com.kaisarnajar.muhasabah.data.StaticContent
 import com.kaisarnajar.muhasabah.data.cache.CacheDatabase
 import com.kaisarnajar.muhasabah.data.cache.CachedResource
@@ -40,18 +41,19 @@ private val Context.sessionDataStore by preferencesDataStore(name = "session")
 private val Context.deviceDataStore by preferencesDataStore(name = "device")
 
 /** The app's dependencies, made once. */
-class AppContainer(context: Context) {
+/** The server and the cipher are only given by tests. */
+class AppContainer(context: Context, baseUrl: String = BuildConfig.BASE_URL, cipher: TokenCipher = KeystoreTokenCipher()) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val clock = AppClock()
 
-    private val sessionStore = SessionStore(context.sessionDataStore, KeystoreTokenCipher())
+    private val sessionStore = SessionStore(context.sessionDataStore, cipher)
     private val database = Room.databaseBuilder(context, CacheDatabase::class.java, "cache.db")
         // Only copies of what the server has, so a new version may simply start over.
         .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 
     private val api: MuhasabahApi = createApi(
-        baseUrl = BuildConfig.BASE_URL,
+        baseUrl = baseUrl,
         token = { sessionStore.session.value?.token },
         onUnauthorized = { refused -> scope.launch { session.expire(refused) } },
     )
