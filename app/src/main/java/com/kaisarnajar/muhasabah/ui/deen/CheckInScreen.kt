@@ -2,6 +2,8 @@ package com.kaisarnajar.muhasabah.ui.deen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -17,7 +20,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -25,7 +32,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +54,7 @@ import com.kaisarnajar.muhasabah.domain.PrayerStatus
 import com.kaisarnajar.muhasabah.domain.appDate
 import com.kaisarnajar.muhasabah.domain.formatTime
 import com.kaisarnajar.muhasabah.domain.prayerStatus
+import com.kaisarnajar.muhasabah.domain.quranText
 import com.kaisarnajar.muhasabah.domain.toHijri
 import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.Notices
@@ -61,6 +72,12 @@ import com.kaisarnajar.muhasabah.ui.components.SavedNote
 import com.kaisarnajar.muhasabah.ui.components.SectionTitle
 import com.kaisarnajar.muhasabah.ui.factoryOf
 import com.kaisarnajar.muhasabah.ui.long
+import com.kaisarnajar.muhasabah.ui.nav.AzkaarRoute
+import com.kaisarnajar.muhasabah.ui.nav.DuasRoute
+import com.kaisarnajar.muhasabah.ui.nav.EventsRoute
+import com.kaisarnajar.muhasabah.ui.nav.HabitsRoute
+import com.kaisarnajar.muhasabah.ui.nav.LocalNavigator
+import com.kaisarnajar.muhasabah.ui.nav.StatisticsRoute
 import com.kaisarnajar.muhasabah.ui.relative
 import com.kaisarnajar.muhasabah.ui.rememberNow
 import com.kaisarnajar.muhasabah.ui.savedLabel
@@ -105,6 +122,7 @@ fun CheckInScreen(
             }
         }
         Week(state, today, viewModel::open)
+        Shortcuts()
         val day = state.day
         val error = state.error
         val savedAt = state.savedAt
@@ -121,6 +139,32 @@ fun CheckInScreen(
                 action = "Try again", onAction = viewModel::refresh,
             )
             else -> LoadingBlocks()
+        }
+    }
+}
+
+/** The other parts of Deen. */
+@Composable
+private fun Shortcuts() {
+    val navigator = LocalNavigator.current
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Space.margin).padding(bottom = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        listOf(
+            Triple("Azkaar", Icons.Rounded.WbTwilight, AzkaarRoute()),
+            Triple("Duas", Icons.Rounded.AutoStories, DuasRoute),
+            Triple("Calendar", Icons.Rounded.Event, EventsRoute),
+            Triple("Statistics", Icons.Rounded.Insights, StatisticsRoute),
+        ).forEach { (label, icon, route) ->
+            Column(
+                Modifier.clip(Radius.control).background(AppTheme.colors.surface).clickable(role = Role.Button) { navigator.open(route) }
+                    .widthIn(min = 84.dp).padding(horizontal = 12.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(icon, null, tint = AppTheme.colors.goldText)
+                Text(label, style = AppTheme.type.caption)
+            }
         }
     }
 }
@@ -184,7 +228,13 @@ private fun Day(state: CheckInState, day: SpiritualDay, viewModel: CheckInViewMo
         }
         if (others.isNotEmpty()) {
             Column {
-                SectionTitle("Azkaar and habits") { QuietText("${others.count { it.isCompleted }} of ${others.size}") }
+                val navigator = LocalNavigator.current
+                SectionTitle("Azkaar and habits") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        QuietText("${others.count { it.isCompleted }} of ${others.size}")
+                        TextButton({ navigator.open(HabitsRoute) }) { Text("Edit") }
+                    }
+                }
                 others.forEachIndexed { i, habit ->
                     if (i > 0) Line(Modifier.padding(start = 38.dp))
                     CheckRow(habit.name, habit.isCompleted, { viewModel.setHabit(habit.id, it) }) {
@@ -192,6 +242,16 @@ private fun Day(state: CheckInState, day: SpiritualDay, viewModel: CheckInViewMo
                     }
                 }
             }
+        }
+        Column {
+            val surahs = rememberSurahs()
+            var editing by rememberSaveable { mutableStateOf(false) }
+            val memorized = quranText(day.quranMemorization, surahs)
+            SectionTitle("Quran memorization") {
+                TextButton({ editing = true }, enabled = surahs.isNotEmpty()) { Text(if (memorized == null) "Add" else "Change") }
+            }
+            if (memorized == null) QuietText("Nothing recorded for this day.") else Text(memorized)
+            if (editing) QuranEditor(day.date, day.quranMemorization, surahs) { editing = false }
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionTitle("Reflection")
