@@ -45,6 +45,11 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            // `-Pshrink` tries the release's code shrinking against a local server.
+            val shrink = providers.gradleProperty("shrink").isPresent
+            isMinifyEnabled = shrink
+            isDebuggable = !shrink
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // A web server on the computer, after `adb reverse tcp:3000 tcp:3000`. DEBUG_BASE_URL in local.properties changes it.
             buildConfigField("String", "BASE_URL", "\"${setting("DEBUG_BASE_URL") ?: "http://127.0.0.1:3000"}\"")
             resValue("string", "app_name", "Muhasabah Debug")

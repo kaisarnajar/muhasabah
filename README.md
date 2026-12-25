@@ -77,6 +77,8 @@ change and delete one of everything through the real API code, run them against 
 LOCAL_SERVER=http://127.0.0.1:3000 ./gradlew :app:testDebugUnitTest
 ```
 
+To try the release's code shrinking against a local server, build with `./gradlew :app:assembleDebug -Pshrink`.
+
 GitHub Actions builds, lints, tests and shrinks the release on every push to `master` and every pull request.
 
 ## Release
