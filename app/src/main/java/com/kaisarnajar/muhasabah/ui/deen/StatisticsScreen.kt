@@ -109,7 +109,7 @@ fun StatisticsScreen() {
             Row(Modifier.padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                     QuietText("Prayed, ${filter.label(today).lowercase()}")
-                    Text("${if (total == 0) 0 else prayed * 100 / total}%", style = AppTheme.type.display)
+                    Text("${if (total == 0) 0 else prayed * 100 / total}%", style = AppTheme.type.number)
                     QuietText("$prayed of $total prayers, ${five.sumOf { it.jamaat }} with jama'at")
                 }
                 DayArch(if (total == 0) 0f else prayed / total.toFloat(), 64.dp)

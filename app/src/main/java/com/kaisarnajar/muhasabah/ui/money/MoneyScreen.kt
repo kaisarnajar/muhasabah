@@ -166,7 +166,7 @@ private fun Summary(summary: MoneySummary, period: String) {
     Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.semantics(mergeDescendants = true) {}) {
             QuietText("Left over, ${period.lowercase()}")
-            Text(summary.net.asMoney(), style = AppTheme.type.display)
+            Text(summary.net.asMoney(), style = AppTheme.type.number)
         }
         Row {
             listOf("Income" to summary.income, "Expenses" to summary.expense).forEach { (label, amount) ->

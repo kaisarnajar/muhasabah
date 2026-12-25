@@ -148,7 +148,7 @@ private fun NextPrayer(now: Instant, schedule: PrayerSchedule?, home: Dashboard?
     ) {
         Column(Modifier.clearAndSetSemantics {}) {
             Text("${next.prayer.habit} in", style = AppTheme.type.heading)
-            Text(left.countdown(), style = AppTheme.type.display)
+            Text(left.countdown(), style = AppTheme.type.number)
         }
     }
 }

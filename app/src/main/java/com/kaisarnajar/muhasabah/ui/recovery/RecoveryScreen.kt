@@ -97,7 +97,7 @@ fun RecoveryScreen() {
                         1 -> "1 day"
                         else -> "$days days"
                     },
-                    style = if (days != null && days > 0) AppTheme.type.display else AppTheme.type.title,
+                    style = if (days != null && days > 0) AppTheme.type.number else AppTheme.type.title,
                 )
                 Text(
                     when (days) {

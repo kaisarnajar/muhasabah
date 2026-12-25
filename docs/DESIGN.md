@@ -52,14 +52,18 @@ A missed prayer is a closed shutter, not a warning. Dynamic colour is off, as it
 
 ## Type
 
-Plus Jakarta Sans, with tabular figures for money, timers and times so numbers never jump.
+Marcellus, a letter with the feel of carved stone, for titles and prayer names, and Hanken Grotesk for the rest, as on the
+website. Numbers are always in Hanken: its figures are all as wide, so amounts line up and a countdown never jumps, while
+the zero of Marcellus looks like the letter O.
 
 | Style | Size / line | Weight |
 |---|---|---|
-| Display | 52 / 58 | 500 |
-| Large figure | 34 / 40 | 500 |
-| Title | 28 / 34 | 500 |
-| Section | 21 / 28 | 500 |
+| Display (Marcellus) | 52 / 58 | 400 |
+| Title (Marcellus) | 30 / 36 | 400 |
+| Section (Marcellus) | 22 / 28 | 400 |
+| Window name (Marcellus) | 16 / 20 | 400 |
+| Large number | 50 / 58 | 400 |
+| Figure | 32 / 40 | 400 |
 | Heading, amount | 16 / 23 | 700 |
 | Body | 15 / 22 | 500 |
 | Label | 13 / 18 | 600 |

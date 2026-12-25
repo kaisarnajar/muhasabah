@@ -107,5 +107,5 @@ Without it, the app has to be removed and installed again.
 
 ## Fonts
 
-Plus Jakarta Sans and Scheherazade New, both under the SIL Open Font License. The licences are in
+Marcellus, Hanken Grotesk and Scheherazade New, all under the SIL Open Font License. The licences are in
 [docs/licenses](docs/licenses).

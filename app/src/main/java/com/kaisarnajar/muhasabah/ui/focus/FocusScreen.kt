@@ -259,7 +259,7 @@ private fun Ring(focus: FocusState, left: Duration, modifier: Modifier) {
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(left.countdown(), style = AppTheme.type.display, maxLines = 1)
+            Text(left.countdown(), style = AppTheme.type.number, maxLines = 1)
             QuietText(status)
         }
     }

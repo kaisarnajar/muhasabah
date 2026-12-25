@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kaisarnajar.muhasabah.data.SpiritualDay
@@ -43,7 +45,6 @@ import com.kaisarnajar.muhasabah.domain.PrayerStatus
 import com.kaisarnajar.muhasabah.domain.formatTime
 import com.kaisarnajar.muhasabah.domain.prayerStatus
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
-import com.kaisarnajar.muhasabah.ui.theme.isLargeText
 
 val PrayerStatus.label: String
     get() = when (this) {
@@ -52,7 +53,6 @@ val PrayerStatus.label: String
         PrayerStatus.JAMAAT -> "With jama'at"
     }
 
-private val LARGE_COLUMN = 124.dp
 
 /**
  * The five prayers of a day as windows in the wall. A tap on one shows its three answers below. [first] is the window
@@ -68,20 +68,25 @@ fun PrayerWindows(
 ) {
     val prayers = Prayer.entries.mapNotNull { p -> day.habits.find { it.name == p.habit }?.let { p to it } }
     var chosen by rememberSaveable(day.date.toString()) { mutableStateOf(first) }
-    // At large text sizes the names need more room than the screen has, so the row scrolls.
-    val large = isLargeText()
     val scroll = rememberScrollState()
-    val column = with(LocalDensity.current) { LARGE_COLUMN.roundToPx() }
-    LaunchedEffect(chosen, large, scroll.maxValue) {
-        if (large) chosen?.let { scroll.animateScrollTo((it.ordinal - 1) * column) }
-    }
+    val measurer = rememberTextMeasurer()
+    val style = AppTheme.type.window
+    val name = Prayer.entries.maxOf { measurer.measure(it.habit, style).size.width }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row((if (large) Modifier.horizontalScroll(scroll) else Modifier.fillMaxWidth()).selectableGroup()) {
-            prayers.forEach { (prayer, habit) ->
-                Window(
-                    prayer, habit.prayerStatus, times?.time(prayer.timing)?.let(::formatTime), prayer == chosen,
-                    if (large) Modifier.width(LARGE_COLUMN) else Modifier.weight(1f),
-                ) { chosen = prayer }
+        BoxWithConstraints {
+            // On a narrow screen or at a large text size the names need more room than there is, so the row scrolls.
+            val scrolls = name * prayers.size > constraints.maxWidth
+            val column = name + with(LocalDensity.current) { 12.dp.roundToPx() }
+            LaunchedEffect(chosen, scrolls, scroll.maxValue) {
+                if (scrolls) chosen?.let { scroll.animateScrollTo((it.ordinal - 1) * column) }
+            }
+            Row((if (scrolls) Modifier.horizontalScroll(scroll) else Modifier.fillMaxWidth()).selectableGroup()) {
+                prayers.forEach { (prayer, habit) ->
+                    Window(
+                        prayer, habit.prayerStatus, times?.time(prayer.timing)?.let(::formatTime), prayer == chosen,
+                        if (scrolls) Modifier.width(with(LocalDensity.current) { column.toDp() }) else Modifier.weight(1f),
+                    ) { chosen = prayer }
+                }
             }
         }
         val habit = prayers.find { it.first == chosen }?.second
@@ -101,11 +106,10 @@ private fun Window(prayer: Prayer, status: PrayerStatus, time: String?, selected
             .selectable(selected, role = Role.Tab, onClick = onClick)
             .semantics(mergeDescendants = true) {
                 contentDescription = listOfNotNull(prayer.habit, time, status.label).joinToString(", ")
-            }
-            .padding(horizontal = 3.dp),
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        WindowArt(prayer, status, Modifier.fillMaxWidth().aspectRatio(100 / 276f))
+        WindowArt(prayer, status, Modifier.padding(horizontal = 3.dp).fillMaxWidth().aspectRatio(100 / 276f))
         Column(Modifier.clearAndSetSemantics {}.padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(prayer.habit, style = AppTheme.type.window, maxLines = 1, softWrap = false)
             // Without AM or PM: each prayer has its own part of the day.

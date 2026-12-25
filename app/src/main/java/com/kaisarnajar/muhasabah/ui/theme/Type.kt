@@ -15,35 +15,41 @@ import androidx.compose.ui.unit.sp
 import com.kaisarnajar.muhasabah.R
 
 @OptIn(ExperimentalTextApi::class)
-private fun jakarta(weight: Int) = Font(
-    R.font.plus_jakarta_sans,
+private fun hanken(weight: Int) = Font(
+    R.font.hanken_grotesk,
     FontWeight(weight),
     variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
 )
 
-val Jakarta = FontFamily(jakarta(400), jakarta(500), jakarta(600), jakarta(700), jakarta(800))
+private val Hanken = FontFamily(hanken(400), hanken(500), hanken(600), hanken(700))
+
+/** For titles. It has one weight, and its zero looks like an O, so numbers are not set in it. */
+private val Marcellus = FontFamily(Font(R.font.marcellus))
 val ArabicFont = FontFamily(Font(R.font.scheherazade_new))
 
-private fun style(size: Int, line: Int, weight: Int, spacing: TextUnit = 0.em, figures: Boolean = false) = TextStyle(
-    fontFamily = Jakarta,
+private fun style(size: Int, line: Int, weight: Int, spacing: TextUnit = 0.em) = TextStyle(
+    fontFamily = Hanken,
     fontSize = size.sp,
     lineHeight = line.sp,
     fontWeight = FontWeight(weight),
     letterSpacing = spacing,
-    // Figures of equal width, so amounts line up and a countdown never jumps.
-    fontFeatureSettings = if (figures) "tnum" else null,
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
 )
 
+private fun carved(size: Int, line: Int) = style(size, line, 400).copy(fontFamily = Marcellus)
+
 @Immutable
 class AppType {
-    val display = style(52, 58, 500, (-0.02).em, figures = true)
-    val figure = style(34, 40, 500, (-0.02).em, figures = true)
-    val title = style(28, 34, 500, (-0.015).em)
-    val section = style(21, 28, 500, (-0.01).em)
-    val window = style(16, 20, 500)
+    val display = carved(52, 58)
+    val title = carved(30, 36)
+    val section = carved(22, 28)
+    val window = carved(16, 20)
+
+    /** The one large number of a screen. Hanken's figures are all as wide, so a countdown never jumps. */
+    val number = style(50, 58, 400, (-0.02).em)
+    val figure = style(32, 40, 400, (-0.02).em)
     val heading = style(16, 23, 700)
-    val amount = style(16, 23, 700, figures = true)
+    val amount = style(16, 23, 700)
     val body = style(15, 22, 500)
     val label = style(13, 18, 600)
     val caption = style(12, 16, 500, 0.005.em)

@@ -105,7 +105,7 @@ private fun Summary(summary: FitnessSummary, period: String) {
     Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.semantics(mergeDescendants = true) {}) {
             QuietText("Active, ${period.lowercase()}")
-            Text(formatMinutes(summary.minutes), style = AppTheme.type.display)
+            Text(formatMinutes(summary.minutes), style = AppTheme.type.number)
         }
         Row {
             listOf(

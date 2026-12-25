@@ -126,7 +126,7 @@ fun PersonScreen(id: Int) {
         item {
             Column(Modifier.padding(vertical = 16.dp).semantics(mergeDescendants = true) {}) {
                 QuietText(balanceLabel(person.netBalance))
-                Text(person.netBalance.abs().asMoney(), color = balanceColor(person.netBalance), style = AppTheme.type.display)
+                Text(person.netBalance.abs().asMoney(), color = balanceColor(person.netBalance), style = AppTheme.type.number)
                 QuietText("Paid records still count, as on the website.")
             }
         }
