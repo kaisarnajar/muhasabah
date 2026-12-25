@@ -11,8 +11,8 @@
 | Sign in, session, sign out | Yes. The session is renewed while the app is used | S U E |
 | Create an account | **Website only** | |
 | Profile: name, email | Yes | S E |
-| Home | Yes, with entries added from here | U E |
-| Five prayers: not prayed, individual, jamaat | Yes | S U E |
+| Today, with alerts behind the bell | Yes, with entries added from here | U E |
+| Five prayers: not yet, alone, with jama'at | Yes | S U E |
 | Azkaar and own habits: tick, add, delete | Yes | S E |
 | Quran memorization | Yes | S E |
 | Other good deeds, shortcomings | Yes | S E |

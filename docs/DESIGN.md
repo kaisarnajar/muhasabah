@@ -4,57 +4,51 @@ Muhasabah means holding yourself to account. The app is opened many times a day 
 after a prayer or when money is spent, and once in the evening to look back. It should feel like a quiet, personal
 object: calm, unhurried and honest, never a scoreboard.
 
-## The idea: the day's light
+## The idea: windows
 
-The home header is the sky at your location, now. It follows the real prayer times and changes with them, minute by
-minute, never in jumps.
+The five prayers are five windows in a warm wall. Each looks out on its own sky: the pink dawn of Fajr, the clear blue of
+Zuhur, the amber of Asr, the ember of Maghrib, and the crescent and stars of Isha. The state is told by shape as well as
+colour:
 
-| Period | Sky |
-|---|---|
-| Isha to Fajr | Deep ink, faint stars, a crescent |
-| Fajr | Indigo opening into a warm line at the horizon |
-| Sunrise to Zuhur | Morning blue, clearing |
-| Zuhur | Clear daylight |
-| Asr | Warm amber |
-| Maghrib | Ember and rose |
+- **Not yet:** the window is behind its lattice shutter
+- **Prayed alone:** the shutter is up and the sky is seen
+- **With jama'at:** the window also has a gold frame
 
-A thin arc crosses it from Fajr to Isha. The five prayers sit on the arc at their real times, and the sun (or the
-crescent) moves along it. Everything else in the app stays quiet, so this is the one thing that stands out.
+A tap on a window shows its three answers. The same windows are used on Today, in Deen, in the timetable and on the
+widget, and the website draws them too. The sky colours return in the statistics, as each prayer's own bar and marks.
 
-Text on the sky is always light. The upper sky is kept dark enough for WCAG AA at every minute of the day, and a unit
-test checks this. The brightest colours stay near the horizon, where there is no text.
+A whole day is one small arch that fills with light, one part for each prayer.
 
-## The second idea: the arch
+Every screen begins with a piece of the same wall, which holds the title and what narrows the page. Below it the page is
+plain: headings, and rows with thin lines. There are no cards.
 
-Prayers are shown as small arches, like the niches of a mosque wall. The state is told by shape as well as colour:
+## Places
 
-- **Not prayed:** an empty outline
-- **Individual:** half filled, with one figure's mark
-- **Jamaat:** filled with light, with a row's mark
-
-The same arch is used on the home screen, the check-in, the week strip and the widget.
+Today, Deen, Tasks, Money and More are words in a dark strip at the bottom. Today stays short: the windows, what is next,
+today's tasks if there are any, the top goal and what was spent. What waits (near Islamic days, overdue regular care) is
+behind the bell, which has a dot when there is something.
 
 ## Colour
 
-Light and dark are two designs, not one inverted. Light is warm paper, dark is ink.
+Light and dark are two designs, not one inverted. Light is a terracotta wall over warm paper, dark is a plum wall over
+night.
 
 | Role | Light | Dark |
 |---|---|---|
-| Background | `#F7F5F0` | `#090D16` |
-| Surface | `#FFFFFF` | `#121829` |
-| Sunken | `#EEEAE0` | `#1B2336` |
-| Text | `#141B2B` | `#EDEAE2` |
-| Quiet text | `#5A6173` | `#A0A8B9` |
-| Line | `#E1DCD0` | `#273047` |
-| Gold (fills, marks) | `#BF9129` | `#D4A737` |
-| Gold (text) | `#7F5C10` | `#E2BC5E` |
-| Income, done | `#2C7254` | `#86CBA8` |
-| Expense, care | `#A8472F` | `#ECA28C` |
-| Info | `#38598A` | `#9DBBE3` |
+| Background | `#FBF4F0` | `#1C1220` |
+| Surface (fields, menus) | `#FFFFFF` | `#261829` |
+| Sunken | `#F6E9E3` | `#352239` |
+| Text | `#3A1C22` | `#FBEAE4` |
+| Quiet text | `#7A585F` | `#C3A3AD` |
+| Line | `#ECD9D1` | `#3A2636` |
+| Accent: buttons, links, done, income | `#0E6B6B` | `#6FD0C6` |
+| Care: delete, what you owe | `#B3261E` | `#FF9D8F` |
+| Wall, top to foot | `#EEB49C` to `#DF9A80` | `#5A2F45` to `#3C1F30` |
+| Window frame, shutter, lattice | `#F3C2AD` `#C47C63` `#E6A58C` | `#6B3D55` `#2A1524` `#553046` |
+| Gold: jama'at, light | `#FFD98A` | `#FFD98A` |
 
-Gold marks what is yours to act on or has been fulfilled: the main button, the current prayer, a jamaat prayer. It is
-never a background for a whole screen. Red isn't used to scold: a missed prayer is an empty arch, not a warning.
-Dynamic colour is off, as it would replace this palette.
+On the wall only the text colour is used for words, as the others would be hard to read. A test checks the contrast.
+A missed prayer is a closed shutter, not a warning. Dynamic colour is off, as it would replace this palette.
 
 ## Type
 
@@ -62,10 +56,11 @@ Plus Jakarta Sans, with tabular figures for money, timers and times so numbers n
 
 | Style | Size / line | Weight |
 |---|---|---|
-| Display | 48 / 52 | 600 |
-| Large figure | 32 / 38 | 600 |
-| Title | 24 / 30 | 700 |
-| Heading | 17 / 24 | 700 |
+| Display | 52 / 58 | 500 |
+| Large figure | 34 / 40 | 500 |
+| Title | 28 / 34 | 500 |
+| Section | 21 / 28 | 500 |
+| Heading, amount | 16 / 23 | 700 |
 | Body | 15 / 22 | 500 |
 | Label | 13 / 18 | 600 |
 | Caption | 12 / 16 | 500 |
@@ -77,17 +72,14 @@ room for the marks. The website's IndoPak font isn't used because its licence is
 ## Space and shape
 
 - 4dp grid. Screen margin 20, between groups 32, inside a group 12.
-- Three radii: 12 for controls, 20 for panels, 28 for sheets.
-- A panel is used only where things belong together or need a tap. Lists sit directly on the background with thin lines.
-- Screens differ because their content differs: money leads with one large figure, tasks are a plain list, the
-  timetable is a line through the day, recovery is a calendar.
+- Buttons and chips are round, fields have a radius of 14, sheets 28.
+- Lists sit directly on the background with thin lines.
 
 ## Motion
 
-- Checking in a prayer: the arch fills with light from below (350 ms) with one light haptic tick.
+- Checking in a prayer: the shutter slides up (450 ms) with one light haptic tick.
 - Numbers and progress move to their new value instead of jumping.
-- The sky moves only as time moves. Stars twinkle very slightly.
-- With "Remove animations" on, everything changes at once and the stars are still.
+- With "Remove animations" on, everything changes at once.
 
 ## States
 
