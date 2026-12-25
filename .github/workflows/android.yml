@@ -1,0 +1,50 @@
+name: Android
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Build and lint
+            tasks: ":app:assembleDebug :app:lintDebug"
+          - name: Unit and UI tests
+            tasks: ":app:testDebugUnitTest"
+          # Catches missing keep rules. Stops before signing, so it needs no key.
+          - name: Release shrink (R8)
+            tasks: ":app:minifyReleaseWithR8"
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+      - run: ./gradlew ${{ matrix.tasks }}
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: reports-${{ strategy.job-index }}
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          retention-days: 7
