@@ -258,7 +258,7 @@ fun RegisterScreen() {
             ItemRow(
                 day.date.heading(today),
                 details = listOfNotNull(
-                    "${day.prayers} of 5 prayers", "$others other habits".takeIf { others > 0 }, quranText(day.quranMemorization, surahs),
+                    "${day.prayers} of 5 prayers", if (others == 1) "1 other habit" else "$others other habits".takeIf { others > 0 }, quranText(day.quranMemorization, surahs),
                     day.otherActivities?.takeIf { it.isNotBlank() },
                     day.shortcomings?.takeIf { it.isNotBlank() }?.let { "Shortcomings: $it" },
                 ).joinToString("\n"),
