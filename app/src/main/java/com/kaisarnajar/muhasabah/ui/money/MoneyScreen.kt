@@ -65,6 +65,7 @@ import com.kaisarnajar.muhasabah.ui.components.SectionTitle
 import com.kaisarnajar.muhasabah.ui.recordsViewModel
 import com.kaisarnajar.muhasabah.ui.relative
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
+import com.kaisarnajar.muhasabah.ui.theme.isLargeText
 import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.Space
 import com.kaisarnajar.muhasabah.ui.title
@@ -209,8 +210,13 @@ private fun Breakdown(parts: List<CategoryShare>, selected: String?, onSelect: (
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 ) {
                     Canvas(Modifier.height(10.dp).padding(end = 0.dp).then(Modifier.padding(horizontal = 5.dp))) { drawCircle(shade(i), 5.dp.toPx()) }
-                    Text(part.category, Modifier.weight(1f))
-                    QuietText("${(part.share * 100).let { if (it < 1) "<1" else "%.0f".format(it) }}%")
+                    val percent = "${(part.share * 100).let { if (it < 1) "<1" else "%.0f".format(it) }}%"
+                    val large = isLargeText()
+                    Column(Modifier.weight(1f)) {
+                        Text(part.category)
+                        if (large) QuietText(percent)
+                    }
+                    if (!large) QuietText(percent)
                     Text(part.amount.asMoney(), style = AppTheme.type.label)
                 }
             }
