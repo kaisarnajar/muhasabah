@@ -46,7 +46,7 @@ fun TopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable Row
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-        Text(title, Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() }, style = AppTheme.type.title)
+        Text(title, Modifier.weight(1f).padding(start = if (onBack == null) 0.dp else 4.dp, end = 4.dp).semantics { heading() }, style = AppTheme.type.title)
         actions()
     }
 }

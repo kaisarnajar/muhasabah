@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -34,6 +32,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kaisarnajar.muhasabah.domain.DateRange
@@ -59,17 +60,24 @@ fun <T> Chips(
     label: (T) -> String,
 ) {
     val colors = AppTheme.colors
+    val scroll = rememberScrollState()
+    // Where the chosen chip lies in the row. Only the row scrolls to it, never the page around it.
+    var chosen by remember { mutableStateOf<IntRange?>(null) }
+    val margins = with(LocalDensity.current) { (inset * 2).roundToPx() }
+    LaunchedEffect(chosen, scroll.viewportSize) {
+        val chip = chosen ?: return@LaunchedEffect
+        if (chip.first < scroll.value) scroll.animateScrollTo(chip.first)
+        else if (chip.last + margins > scroll.value + scroll.viewportSize) scroll.animateScrollTo(chip.last + margins - scroll.viewportSize)
+    }
     Row(
-        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = inset).selectableGroup(),
+        modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = inset).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         options.forEach { option ->
             val on = option == selected
-            val visible = remember { BringIntoViewRequester() }
-            LaunchedEffect(on) { if (on) visible.bringIntoView() }
             Box(
                 Modifier
-                    .bringIntoViewRequester(visible)
+                    .onPlaced { if (on) chosen = it.positionInParent().x.toInt().let { x -> x..x + it.size.width } }
                     .heightIn(min = 48.dp)
                     .padding(vertical = 5.dp)
                     .clip(Radius.control)
