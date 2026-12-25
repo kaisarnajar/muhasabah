@@ -13,8 +13,8 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/** The website shows every amount in dollars. */
-private const val CURRENCY = "$"
+/** The website shows every amount in rupees. */
+private const val CURRENCY = "₹"
 
 fun BigDecimal.asMoney(): String {
     val format = DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.ENGLISH))
