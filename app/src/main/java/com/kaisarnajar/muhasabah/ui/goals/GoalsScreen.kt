@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -114,13 +115,13 @@ private fun GoalItem(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(
-                    Modifier.clip(Radius.control).clickable { onDone(!goal.isCompleted) }.padding(12.dp).semantics {
+                    Modifier.offset((-12).dp).clip(Radius.control).clickable { onDone(!goal.isCompleted) }.padding(12.dp).semantics {
                         role = Role.Checkbox
                         contentDescription = "${goal.title}, reached"
                         toggleableState = if (goal.isCompleted) ToggleableState.On else ToggleableState.Off
                     },
                 ) { Tick(goal.isCompleted) }
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).offset((-8).dp)) {
                     if (goal.isTopGoal) Text("Main goal", style = AppTheme.type.caption, color = colors.goldText)
                     Text(goal.title, style = AppTheme.type.heading)
                 }
