@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -23,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kaisarnajar.muhasabah.domain.DateRange
 import com.kaisarnajar.muhasabah.domain.Period
@@ -45,16 +49,27 @@ import java.time.ZoneOffset
 
 /** One choice out of a few, in a row that scrolls when it is too long. */
 @Composable
-fun <T> Chips(options: List<T>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier, label: (T) -> String) {
+fun <T> Chips(
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    /** 0 where the page already has its margin. */
+    inset: Dp = Space.margin,
+    label: (T) -> String,
+) {
     val colors = AppTheme.colors
     Row(
-        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Space.margin).selectableGroup(),
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = inset).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         options.forEach { option ->
             val on = option == selected
+            val visible = remember { BringIntoViewRequester() }
+            LaunchedEffect(on) { if (on) visible.bringIntoView() }
             Box(
                 Modifier
+                    .bringIntoViewRequester(visible)
                     .heightIn(min = 48.dp)
                     .padding(vertical = 5.dp)
                     .clip(Radius.control)
@@ -93,12 +108,13 @@ fun PeriodChips(
     modifier: Modifier = Modifier,
     periods: List<Period> = listPeriods,
     years: Collection<Int> = emptyList(),
+    inset: Dp = Space.margin,
 ) {
     var picking by remember { mutableStateOf(false) }
     val options = periods.map { Filter(it) } + years.filter { it != today.year }.distinct().sortedDescending().map { Filter(year = it) }
     Chips(
         options, options.find { it.period == filter.period && it.year == filter.year } ?: options.first(),
-        { if (it.period == Period.CUSTOM) picking = true else onChange(it) }, modifier,
+        { if (it.period == Period.CUSTOM) picking = true else onChange(it) }, modifier, inset,
     ) { if (it.period == Period.CUSTOM && filter.period == Period.CUSTOM) filter.label(today) else it.label(today) }
     if (picking) {
         RangeDialog(filter.custom, { picking = false }) {

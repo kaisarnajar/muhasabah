@@ -8,12 +8,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -82,5 +85,26 @@ fun GroupTitle(text: String, modifier: Modifier = Modifier, trailing: String? = 
     Row(modifier.fillMaxWidth().padding(top = 24.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, Modifier.weight(1f).semantics { heading() }, style = AppTheme.type.label, color = AppTheme.colors.goldText)
         if (trailing != null) QuietText(trailing)
+    }
+}
+
+@Composable
+fun SwitchRow(title: String, on: Boolean, modifier: Modifier = Modifier, details: String? = null, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    val colors = AppTheme.colors
+    Row(
+        modifier.fillMaxWidth().clip(Radius.control).toggleable(on, enabled, Role.Switch, onValueChange = onChange).heightIn(min = 56.dp).padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title)
+            if (details != null) QuietText(details)
+        }
+        Switch(
+            on, null, enabled = enabled,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = colors.onGold, checkedTrackColor = colors.gold, uncheckedThumbColor = colors.quietText,
+                uncheckedTrackColor = colors.sunken, uncheckedBorderColor = colors.quietText.copy(alpha = 0.55f),
+            ),
+        )
     }
 }
