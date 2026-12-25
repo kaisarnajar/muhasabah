@@ -1,0 +1,371 @@
+{
+ "date": "2026-12-25",
+ "user": {
+  "id": 1,
+  "name": "Test User 1",
+  "email": "test1@example.com",
+  "createdAt": "2026-12-25T05:52:19.045Z",
+  "settings": {
+   "latitude": 12.9716,
+   "longitude": 77.5946,
+   "locationName": "Bengaluru, India",
+   "calculationMethod": 1,
+   "asrTiming": 0,
+   "hijriOffset": 0
+  }
+ },
+ "prayerDay": {
+  "date": "2026-12-25",
+  "timings": {
+   "Fajr": "05:22",
+   "Sunrise": "06:39",
+   "Dhuhr": "12:20",
+   "Asr": "15:35",
+   "Sunset": "18:01",
+   "Maghrib": "18:01",
+   "Isha": "19:17",
+   "Imsak": "05:12",
+   "Midnight": "00:20",
+   "Firstthird": "22:13",
+   "Lastthird": "02:26"
+  },
+  "timezone": "Asia/Kolkata"
+ },
+ "spiritual": {
+  "date": "2026-12-25",
+  "habits": [
+   {
+    "id": 1,
+    "name": "Fajr",
+    "isCompleted": true,
+    "prayedWithJamaat": false,
+    "isPrayer": true,
+    "isDefault": true,
+    "isOptional": false
+   },
+   {
+    "id": 2,
+    "name": "Zuhur",
+    "isCompleted": true,
+    "prayedWithJamaat": false,
+    "isPrayer": true,
+    "isDefault": true,
+    "isOptional": false
+   },
+   {
+    "id": 3,
+    "name": "Asr",
+    "isCompleted": true,
+    "prayedWithJamaat": true,
+    "isPrayer": true,
+    "isDefault": true,
+    "isOptional": false
+   },
+   {
+    "id": 4,
+    "name": "Maghrib",
+    "isCompleted": false,
+    "prayedWithJamaat": false,
+    "isPrayer": true,
+    "isDefault": true,
+    "isOptional": false
+   },
+   {
+    "id": 5,
+    "name": "Isha",
+    "isCompleted": false,
+    "prayedWithJamaat": false,
+    "isPrayer": true,
+    "isDefault": true,
+    "isOptional": false
+   },
+   {
+    "id": 6,
+    "name": "Azkaar",
+    "isCompleted": true,
+    "prayedWithJamaat": false,
+    "isPrayer": false,
+    "isDefault": true,
+    "isOptional": false
+   },
+   {
+    "id": 7,
+    "name": "Tahajjud",
+    "isCompleted": false,
+    "prayedWithJamaat": false,
+    "isPrayer": false,
+    "isDefault": false,
+    "isOptional": true
+   },
+   {
+    "id": 8,
+    "name": "Duha Prayer",
+    "isCompleted": false,
+    "prayedWithJamaat": false,
+    "isPrayer": false,
+    "isDefault": false,
+    "isOptional": false
+   }
+  ],
+  "quranMemorization": "{\"surahNumber\":26,\"fromVerse\":1,\"toVerse\":5}",
+  "otherActivities": "Helped someone",
+  "shortcomings": ""
+ },
+ "monthlyPrayerStats": [
+  {
+   "name": "Fajr",
+   "rate": 88
+  },
+  {
+   "name": "Zuhur",
+   "rate": 84
+  },
+  {
+   "name": "Asr",
+   "rate": 80
+  },
+  {
+   "name": "Maghrib",
+   "rate": 72
+  },
+  {
+   "name": "Isha",
+   "rate": 88
+  },
+  {
+   "name": "Tahajjud",
+   "rate": 32
+  }
+ ],
+ "quranThisMonth": {
+  "verses": 235,
+  "surahs": 18
+ },
+ "recentGoodDeeds": [
+  {
+   "date": "2026-12-25",
+   "text": "Helped someone"
+  },
+  {
+   "date": "2026-12-23",
+   "text": "Helped someone"
+  },
+  {
+   "date": "2026-12-21",
+   "text": "Read Islamic book"
+  }
+ ],
+ "recentShortcomings": [],
+ "tasks": [
+  {
+   "id": 2,
+   "title": "Watch 1 lecture",
+   "isCompleted": false,
+   "targetDate": "2026-12-25",
+   "category": "TODAY",
+   "createdAt": "2026-12-25T05:52:19.140Z"
+  },
+  {
+   "id": 9,
+   "title": "Review PR comments",
+   "isCompleted": true,
+   "targetDate": "2026-12-25",
+   "category": "TODAY",
+   "createdAt": "2026-12-25T05:52:19.140Z"
+  },
+  {
+   "id": 11,
+   "title": "Update expense tracker",
+   "isCompleted": true,
+   "targetDate": "2026-12-25",
+   "category": "TODAY",
+   "createdAt": "2026-12-25T05:52:19.140Z"
+  },
+  {
+   "id": 15,
+   "title": "Drink 8 glasses of water",
+   "isCompleted": true,
+   "targetDate": "2026-12-25",
+   "category": "TODAY",
+   "createdAt": "2026-12-25T05:52:19.140Z"
+  },
+  {
+   "id": 53,
+   "title": "Review Quran notes",
+   "isCompleted": false,
+   "targetDate": "2026-12-25",
+   "category": "TODAY",
+   "createdAt": "2026-12-25T05:52:19.140Z"
+  },
+  {
+   "id": 55,
+   "title": "Reply to emails",
+   "isCompleted": false,
+   "targetDate": "2026-12-25",
+   "category": "TODAY",
+   "createdAt": "2026-12-25T05:52:19.140Z"
+  },
+  {
+   "id": 66,
+   "title": "Review PR comments",
+   "isCompleted": false,
+   "targetDate": "2026-12-25",
+   "category": "TODAY",
+   "createdAt": "2026-12-25T05:52:19.140Z"
+  },
+  {
+   "id": 70,
+   "title": "Study DSA topic",
+   "isCompleted": true,
+   "targetDate": "2026-12-25",
+   "category": "TODAY",
+   "createdAt": "2026-12-25T05:52:19.140Z"
+  }
+ ],
+ "topGoal": {
+  "id": 1,
+  "title": "Read 1 Juz of Quran daily",
+  "description": "Keep up with daily Quranic reading goals.",
+  "category": "RELIGIOUS",
+  "priority": "HIGH",
+  "progress": 64,
+  "targetDate": "2026-11-15",
+  "isCompleted": false,
+  "isTopGoal": false,
+  "reminders": true,
+  "createdAt": "2026-12-25T05:52:19.079Z"
+ },
+ "latestGoal": {
+  "id": 1,
+  "title": "Read 1 Juz of Quran daily",
+  "description": "Keep up with daily Quranic reading goals.",
+  "category": "RELIGIOUS",
+  "priority": "HIGH",
+  "progress": 64,
+  "targetDate": "2026-11-15",
+  "isCompleted": false,
+  "isTopGoal": false,
+  "reminders": true,
+  "createdAt": "2026-12-25T05:52:19.079Z"
+ },
+ "spending": {
+  "today": "367.00",
+  "week": "2520.00",
+  "month": "10074.00",
+  "year": "120845.00"
+ },
+ "ledger": {
+  "theyOweMe": "5030.00",
+  "iOweThem": "9082.00"
+ },
+ "recovery": {
+  "latest": "2026-12-13T00:00:00.000Z",
+  "streakDays": 12
+ },
+ "timetable": {
+  "wakeUpTime": "05:00",
+  "tillSunrise": "Adhkar & morning reflection",
+  "sunriseTillOffice": "Exercise at home, study technical concepts & breakfast",
+  "officeDeparture": "08:30",
+  "officeReturn": "17:30",
+  "gymPreference": "AFTER_ISHA",
+  "maghribToIsha": "Dua class, Arabic grammar revision & family dinner",
+  "ishaTillSleep": "Isha prayer & family dinner prep",
+  "sleepTime": "22:30"
+ },
+ "trackers": [
+  {
+   "id": 9,
+   "title": "Back up phone photos",
+   "lastDone": "2026-12-01",
+   "createdAt": "2026-12-25T05:52:19.158Z"
+  },
+  {
+   "id": 1,
+   "title": "Change bed sheets",
+   "lastDone": "2026-12-23",
+   "createdAt": "2026-12-25T05:52:19.158Z"
+  },
+  {
+   "id": 6,
+   "title": "Clean fridge",
+   "lastDone": null,
+   "createdAt": "2026-12-25T05:52:19.158Z"
+  },
+  {
+   "id": 10,
+   "title": "Clean laptop screen",
+   "lastDone": null,
+   "createdAt": "2026-12-25T05:52:19.158Z"
+  },
+  {
+   "id": 4,
+   "title": "Cut nails",
+   "lastDone": null,
+   "createdAt": "2026-12-25T05:52:19.158Z"
+  },
+  {
+   "id": 2,
+   "title": "Deep clean bathroom",
+   "lastDone": "2026-11-30",
+   "createdAt": "2026-12-25T05:52:19.158Z"
+  },
+  {
+   "id": 5,
+   "title": "Oil hair massage",
+   "lastDone": "2026-12-02",
+   "createdAt": "2026-12-25T05:52:19.158Z"
+  },
+  {
+   "id": 8,
+   "title": "Review monthly budget",
+   "lastDone": "2026-12-07",
+   "createdAt": "2026-12-25T05:52:19.158Z"
+  },
+  {
+   "id": 3,
+   "title": "Trim beard",
+   "lastDone": "2026-12-08",
+   "createdAt": "2026-12-25T05:52:19.158Z"
+  },
+  {
+   "id": 7,
+   "title": "Update Quran progress log",
+   "lastDone": "2026-12-21",
+   "createdAt": "2026-12-25T05:52:19.158Z"
+  }
+ ],
+ "overdueTrackers": [],
+ "upcomingIslamicEvents": [],
+ "latestDua": {
+  "id": 1,
+  "title": "Dua for Knowledge",
+  "content": "اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي وَعَلِّمْنِي مَا يَنْفَعُنِي",
+  "translation": "O Allah, benefit me with what You have taught me, and teach me what will benefit me.",
+  "category": "CAREER",
+  "createdAt": "2026-12-25T05:52:19.159Z"
+ },
+ "latestBook": {
+  "id": 9,
+  "folderId": 3,
+  "title": "The Pragmatic Programmer",
+  "author": "David Thomas & Andrew Hunt",
+  "driveLink": "https://drive.google.com/file/d/example-the-pragmatic-programmer",
+  "notes": "Be a craftsman. Own your career. DRY principle.",
+  "date": "2026-11-28",
+  "createdAt": "2026-12-25T05:52:19.162Z"
+ },
+ "latestFitnessLog": {
+  "id": 13,
+  "activity": "Cycling",
+  "duration": 40,
+  "distance": "10.88",
+  "notes": "Interval training.",
+  "muscleGroup": null,
+  "exercisesCount": null,
+  "setsCount": null,
+  "repsCount": null,
+  "date": "2026-12-23",
+  "createdAt": "2026-12-25T05:52:19.157Z"
+ }
+}
