@@ -23,8 +23,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,6 +45,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.core.view.WindowCompat
 import com.kaisarnajar.muhasabah.data.ApiResult
 import com.kaisarnajar.muhasabah.ui.LocalContainer
+import com.kaisarnajar.muhasabah.ui.components.LocalTries
 import com.kaisarnajar.muhasabah.ui.components.PrimaryButton
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Space
@@ -58,16 +61,22 @@ class Saver(private val scope: CoroutineScope) {
     var error by mutableStateOf<ApiResult.Err?>(null)
         private set
 
+    /** Counts the tries, so a field knows whether it was edited since the last one. */
+    var tries by mutableIntStateOf(0)
+        private set
+
     /** What is wrong with one field, from the app or the server. */
     fun problem(field: String): String? = error?.fields?.get(field)
 
     fun reject(vararg problems: Pair<String, String>) {
+        tries++
         error = ApiResult.Err("Please check the highlighted fields.", fields = problems.toMap())
     }
 
     fun save(onDone: () -> Unit, send: suspend () -> ApiResult<*>) {
         if (busy) return
         busy = true
+        tries++
         error = null
         scope.launch(Dispatchers.Main) {
             val result = send()
@@ -113,12 +122,12 @@ fun Editor(
                 Text(title, Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() }, style = AppTheme.type.title)
                 actions()
             }
-            Column(
+            CompositionLocalProvider(LocalTries provides saver.tries) { Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).widthIn(max = 640.dp).padding(horizontal = Space.margin)
                     .padding(top = 8.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 content = content,
-            )
+            ) }
             Column(Modifier.widthIn(max = 640.dp).padding(horizontal = Space.margin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 saver.error?.let {
                     Text(

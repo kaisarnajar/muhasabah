@@ -137,3 +137,19 @@ fun SearchField(value: String, onChange: (String) -> Unit, label: String, modifi
         else IconButton({ onChange("") }) { Icon(Icons.Rounded.Close, "Clear search") }
     },
 )
+
+/** Two answers side by side. [second] tells which one is chosen. */
+@Composable
+fun TwoWay(first: String, other: String, second: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
+    val colors = AppTheme.colors
+    Row(modifier.fillMaxWidth().clip(Radius.control).background(colors.sunken).padding(4.dp).selectableGroup()) {
+        listOf(first to false, other to true).forEach { (label, value) ->
+            val on = value == second
+            Box(
+                Modifier.weight(1f).heightIn(min = 48.dp).clip(Radius.control).background(if (on) colors.surface else colors.sunken)
+                    .selectable(on, role = Role.RadioButton) { onChange(value) }.padding(8.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(label, style = AppTheme.type.label, color = if (on) colors.text else colors.quietText) }
+        }
+    }
+}

@@ -7,6 +7,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.VisualTransformation
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
@@ -28,13 +30,14 @@ fun Field(
     trailing: @Composable (() -> Unit)? = null,
 ) {
     val colors = AppTheme.colors
+    val problem = untilEdited(value, error)
     OutlinedTextField(
         value, onChange, modifier.fillMaxWidth(),
         enabled = enabled,
         label = { Text(label) },
         placeholder = hint?.let { { Text(it) } },
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
+        isError = problem != null,
+        supportingText = problem?.let { { Text(it) } },
         singleLine = minLines == 1,
         minLines = minLines,
         shape = Radius.control,
@@ -51,4 +54,15 @@ fun Field(
             focusedBorderColor = colors.gold,
         ),
     )
+}
+
+/** How often the form around a field was sent. Null outside a form. */
+val LocalTries = compositionLocalOf<Int?> { null }
+
+/** [error], until the value it is about changes. */
+@Composable
+fun untilEdited(value: Any?, error: String?): String? {
+    val tries = LocalTries.current ?: return error
+    val rejected = remember(tries) { value }
+    return error.takeIf { value == rejected }
 }

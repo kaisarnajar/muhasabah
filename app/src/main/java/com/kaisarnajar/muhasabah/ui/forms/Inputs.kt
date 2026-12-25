@@ -1,6 +1,5 @@
 package com.kaisarnajar.muhasabah.ui.forms
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
@@ -45,6 +44,7 @@ import com.kaisarnajar.muhasabah.domain.formatTime
 import com.kaisarnajar.muhasabah.ui.components.Field
 import com.kaisarnajar.muhasabah.ui.components.toPickedDate
 import com.kaisarnajar.muhasabah.ui.components.toPicker
+import com.kaisarnajar.muhasabah.ui.components.untilEdited
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Radius
 import java.math.BigDecimal
@@ -66,6 +66,7 @@ fun parseAmount(text: String): BigDecimal? =
 /** A field that opens something when tapped. It looks like the others, and TalkBack says it is a button. */
 @Composable
 private fun OpeningField(value: String, label: String, icon: ImageVector, modifier: Modifier, error: String?, onOpen: () -> Unit) {
+    val problem = untilEdited(value, error)
     val touches = remember { MutableInteractionSource() }
     val open by rememberUpdatedState(onOpen)
     LaunchedEffect(touches) { touches.interactions.collect { if (it is PressInteraction.Release) open() } }
@@ -78,8 +79,8 @@ private fun OpeningField(value: String, label: String, icon: ImageVector, modifi
         },
         readOnly = true,
         label = { Text(label) },
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
+        isError = problem != null,
+        supportingText = problem?.let { { Text(it) } },
         trailingIcon = { Icon(icon, null) },
         shape = Radius.control,
         interactionSource = touches,
@@ -107,7 +108,7 @@ fun <T> ChoiceField(
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         OpeningField(text(value), label, Icons.Rounded.KeyboardArrowDown, Modifier, error) { open = true }
-        DropdownMenu(open, { open = false }, Modifier.heightIn(max = 420.dp), containerColor = AppTheme.colors.surface) {
+        DropdownMenu(open, { open = false }, Modifier.heightIn(max = 420.dp), shape = Radius.control, containerColor = AppTheme.colors.surface) {
             options.forEach { option ->
                 DropdownMenuItem(
                     { Text(text(option), color = if (option == value) AppTheme.colors.goldText else AppTheme.colors.text) },
