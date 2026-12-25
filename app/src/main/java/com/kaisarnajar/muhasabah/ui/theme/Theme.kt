@@ -16,6 +16,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
 private val LocalColors = staticCompositionLocalOf { LightColors }
@@ -29,6 +30,11 @@ object AppTheme {
     /** True when the user has turned animations off in the system settings. */
     val reducedMotion: Boolean @Composable @ReadOnlyComposable get() = LocalReducedMotion.current
 }
+
+/** True when text is so large that things side by side should go below each other. */
+@Composable
+@ReadOnlyComposable
+fun isLargeText(): Boolean = LocalDensity.current.fontScale > 1.3f
 
 object Space {
     val margin = 20.dp
@@ -75,7 +81,7 @@ private fun AppColors.toMaterial() = (if (isDark) darkColorScheme() else lightCo
     onErrorContainer = negative,
     inverseSurface = text,
     inverseOnSurface = background,
-    inversePrimary = gold,
+    inversePrimary = if (isDark) LightColors.goldText else DarkColors.goldText,
 )
 
 private fun AppType.toMaterial() = Typography(

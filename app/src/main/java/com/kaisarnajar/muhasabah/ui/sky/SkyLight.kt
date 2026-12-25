@@ -19,10 +19,10 @@ data class SkyLight(
 
 private val Night = SkyLight(Color(0xFF060912), Color(0xFF0D1428), Color(0xFF1D2A4B), Color(0xFFE9DFC3), 1f)
 private val Dawn = SkyLight(Color(0xFF10163A), Color(0xFF34356F), Color(0xFFDB9482), Color(0xFFFFD0A3), 0.45f)
-private val Sunrise = SkyLight(Color(0xFF223F74), Color(0xFF5F6090), Color(0xFFF7C08F), Color(0xFFFFE2B0), 0f)
-private val Morning = SkyLight(Color(0xFF1D5189), Color(0xFF3A74A8), Color(0xFFBBD9E6), Color(0xFFFFF3D2), 0f)
-private val Noon = SkyLight(Color(0xFF165089), Color(0xFF3476AC), Color(0xFFA9D2E8), Color(0xFFFFFAE8), 0f)
-private val Afternoon = SkyLight(Color(0xFF4E4450), Color(0xFF96622F), Color(0xFFF1BE68), Color(0xFFFFE3A0), 0f)
+private val Sunrise = SkyLight(Color(0xFF223F74), Color(0xFF515381), Color(0xFFF7C08F), Color(0xFFFFE2B0), 0f)
+private val Morning = SkyLight(Color(0xFF194A7F), Color(0xFF275886), Color(0xFFBBD9E6), Color(0xFFFFF3D2), 0f)
+private val Noon = SkyLight(Color(0xFF144A80), Color(0xFF245984), Color(0xFFA9D2E8), Color(0xFFFFFAE8), 0f)
+private val Afternoon = SkyLight(Color(0xFF4E4450), Color(0xFF7E5126), Color(0xFFF1BE68), Color(0xFFFFE3A0), 0f)
 private val Sunset = SkyLight(Color(0xFF35204D), Color(0xFF8C3A50), Color(0xFFF0915A), Color(0xFFFFC48A), 0f)
 private val Dusk = SkyLight(Color(0xFF151735), Color(0xFF3F2A56), Color(0xFFA8566A), Color(0xFFF3B9A0), 0.4f)
 
