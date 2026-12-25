@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A crescent above the horizon, and its light on the water: the day ends, and you look back on it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#D4A737"
+        android:pathData="M62.5,34.2 A16.5,16.5 0 1,0 66.9,58.6 A13.4,13.4 0 1,1 62.5,34.2 Z" />
+    <path
+        android:pathData="M33,68.5 H75"
+        android:strokeWidth="2.6"
+        android:strokeColor="#F3E6C2"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M41,74.5 H67"
+        android:strokeWidth="2.6"
+        android:strokeAlpha="0.65"
+        android:strokeColor="#D4A737"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M48.5,80.5 H59.5"
+        android:strokeWidth="2.6"
+        android:strokeAlpha="0.4"
+        android:strokeColor="#D4A737"
+        android:strokeLineCap="round" />
+</vector>
