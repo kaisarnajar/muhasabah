@@ -32,8 +32,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -63,12 +63,22 @@ import com.kaisarnajar.muhasabah.ui.deen.EventsScreen
 import com.kaisarnajar.muhasabah.ui.deen.HabitsScreen
 import com.kaisarnajar.muhasabah.ui.deen.RegisterScreen
 import com.kaisarnajar.muhasabah.ui.deen.StatisticsScreen
+import com.kaisarnajar.muhasabah.ui.fitness.FitnessScreen
+import com.kaisarnajar.muhasabah.ui.focus.FocusScreen
+import com.kaisarnajar.muhasabah.ui.goals.GoalsScreen
 import com.kaisarnajar.muhasabah.ui.home.HomeScreen
+import com.kaisarnajar.muhasabah.ui.journal.JournalScreen
+import com.kaisarnajar.muhasabah.ui.library.BooksScreen
+import com.kaisarnajar.muhasabah.ui.library.DocumentsScreen
+import com.kaisarnajar.muhasabah.ui.library.NotesScreen
 import com.kaisarnajar.muhasabah.ui.money.MoneyScreen
 import com.kaisarnajar.muhasabah.ui.money.PersonScreen
+import com.kaisarnajar.muhasabah.ui.recovery.RecoveryScreen
+import com.kaisarnajar.muhasabah.ui.settings.SettingsScreen
 import com.kaisarnajar.muhasabah.ui.tasks.TasksScreen
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Radius
+import com.kaisarnajar.muhasabah.ui.timetable.TimetableScreen
 import java.time.LocalDate
 
 
@@ -137,7 +147,7 @@ private fun SignedIn() {
                 composable<HomeRoute> {
                     HomeScreen(
                         openDay = { nav.openTab(DeenRoute(it?.toString()), restore = false) },
-                        openMore = { nav.openTab(MoreRoute) },
+                        openMore = { nav.openTab(MoreRoute, restore = false) },
                     )
                 }
                 composable<DeenRoute> { CheckInScreen(it.toRoute<DeenRoute>().date?.let(LocalDate::parse)) }
@@ -150,7 +160,17 @@ private fun SignedIn() {
                 composable<DuasRoute> { DuasScreen() }
                 composable<EventsRoute> { EventsScreen() }
                 composable<HabitsRoute> { HabitsScreen() }
-                composable<MoreRoute> { ComingScreen("More", showSignOut = true) }
+                composable<MoreRoute> { MoreScreen() }
+                composable<GoalsRoute> { GoalsScreen() }
+                composable<JournalRoute> { JournalScreen() }
+                composable<NotesRoute> { NotesScreen() }
+                composable<BooksRoute> { BooksScreen() }
+                composable<DocumentsRoute> { DocumentsScreen() }
+                composable<FitnessRoute> { FitnessScreen() }
+                composable<RecoveryRoute> { RecoveryScreen() }
+                composable<TimetableRoute> { TimetableScreen() }
+                composable<FocusRoute> { FocusScreen() }
+                composable<SettingsRoute> { SettingsScreen() }
             }
         }
     }
