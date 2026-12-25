@@ -111,7 +111,7 @@ fun CheckInScreen(
         if (day != null && error != null && savedAt != null) {
             SavedNote(
                 (if (error.isOffline) "Offline. " else "Couldn't refresh. ") + "Last updated ${savedAt.savedLabel(nowState.value)}",
-                Modifier.padding(horizontal = Space.margin),
+                Modifier.padding(start = Space.margin, end = Space.margin, bottom = 16.dp),
             )
         }
         when {
