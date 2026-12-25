@@ -17,7 +17,7 @@ sealed interface ApiResult<out T> {
     ) : ApiResult<Nothing>
 }
 
-const val OFFLINE_MESSAGE = "You're offline. Connect to the internet and try again."
+const val OFFLINE_MESSAGE = "Can't reach the server. Check your connection and try again."
 
 /** Runs [block], turning HTTP and network failures into [ApiResult.Err] with the server's message. */
 suspend fun <T> apiCall(block: suspend () -> T): ApiResult<T> = try {

@@ -45,8 +45,8 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
-            // The emulator reaches the computer at 10.0.2.2. DEBUG_BASE_URL in local.properties changes it.
-            buildConfigField("String", "BASE_URL", "\"${setting("DEBUG_BASE_URL") ?: "http://10.0.2.2:3000"}\"")
+            // A web server on the computer, after `adb reverse tcp:3000 tcp:3000`. DEBUG_BASE_URL in local.properties changes it.
+            buildConfigField("String", "BASE_URL", "\"${setting("DEBUG_BASE_URL") ?: "http://127.0.0.1:3000"}\"")
             resValue("string", "app_name", "Muhasabah Debug")
         }
         release {
