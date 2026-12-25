@@ -39,10 +39,10 @@ import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
 import com.kaisarnajar.muhasabah.ui.components.Page
-import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.PeriodChips
 import com.kaisarnajar.muhasabah.ui.components.ProgressLine
 import com.kaisarnajar.muhasabah.ui.components.QuietText
+import com.kaisarnajar.muhasabah.ui.components.SectionTitle
 import com.kaisarnajar.muhasabah.ui.forms.ChoiceField
 import com.kaisarnajar.muhasabah.ui.forms.Confirm
 import com.kaisarnajar.muhasabah.ui.forms.DateField
@@ -121,15 +121,13 @@ private fun Summary(summary: FitnessSummary, period: String) {
             }
         }
         if (summary.muscles.isNotEmpty()) {
-            Panel {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Muscles trained", style = AppTheme.type.heading)
-                    summary.muscles.sortedByDescending { it.second }.forEach { (name, count) ->
-                        Row(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                            Text(name, Modifier.weight(1f))
-                            ProgressLine(count / summary.gym.toFloat(), Modifier.weight(1f))
-                            Text("$count", style = AppTheme.type.label)
-                        }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionTitle("Muscles trained")
+                summary.muscles.sortedByDescending { it.second }.forEach { (name, count) ->
+                    Row(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                        Text(name, Modifier.weight(1f))
+                        ProgressLine(count / summary.gym.toFloat(), Modifier.weight(1f))
+                        Text("$count", style = AppTheme.type.label)
                     }
                 }
             }

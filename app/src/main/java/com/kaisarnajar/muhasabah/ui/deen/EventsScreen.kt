@@ -29,7 +29,6 @@ import com.kaisarnajar.muhasabah.ui.components.Chips
 import com.kaisarnajar.muhasabah.ui.components.Line
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.Page
-import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SearchField
 import com.kaisarnajar.muhasabah.ui.nav.LocalNavigator
@@ -79,8 +78,7 @@ fun EventsScreen() {
         if (months.isEmpty()) item { Message(Icons.Rounded.Event, "Nothing found", "Try other words or another kind of event.") }
         months.forEach { month ->
             item(month.monthNum) {
-                if (month.monthNum == today.month) Panel { Month(month, shown[month.monthNum].orEmpty(), true, today.day) }
-                else Month(month, shown[month.monthNum].orEmpty(), false, 0)
+                Month(month, shown[month.monthNum].orEmpty(), month.monthNum == today.month, today.day)
             }
         }
     }
@@ -89,15 +87,15 @@ fun EventsScreen() {
 @Composable
 private fun Month(month: IslamicMonth, events: List<IslamicEvent>, current: Boolean, day: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(month.name, Modifier.semantics { heading() }, style = AppTheme.type.heading)
+        Text(month.name, Modifier.semantics { heading() }, style = AppTheme.type.section)
         val notes = listOfNotNull("This month".takeIf { current }, "Sacred month".takeIf { month.isSacred })
-        if (notes.isNotEmpty()) Text(notes.joinToString(", "), style = AppTheme.type.label, color = AppTheme.colors.goldText)
+        if (notes.isNotEmpty()) Text(notes.joinToString(", "), style = AppTheme.type.label, color = AppTheme.colors.accent)
         QuietText(month.overview)
         events.forEach { event ->
             Line()
             val now = current && day in event.dayStart..(event.dayEnd ?: event.dayStart)
             val content = @Composable {
-                Text(event.dayLabel, Modifier.width(92.dp), style = AppTheme.type.label, color = if (now) AppTheme.colors.goldText else AppTheme.colors.text)
+                Text(event.dayLabel, Modifier.width(92.dp), style = AppTheme.type.label, color = if (now) AppTheme.colors.accent else AppTheme.colors.text)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(event.title, style = AppTheme.type.label)
                     QuietText((if (now) "Today. " else "") + EventKind.entries.first { it.key == event.category }.label)

@@ -41,6 +41,7 @@ import com.kaisarnajar.muhasabah.ui.recordsViewModel
 import com.kaisarnajar.muhasabah.ui.relative
 import com.kaisarnajar.muhasabah.ui.short
 import com.kaisarnajar.muhasabah.ui.title
+import java.time.LocalDate
 
 enum class TaskView(val label: String) {
     TODAY("Today"), FLEXIBLE("Flexible"), WEEKEND("Weekend"), CARE("Regular care"), HISTORY("History")
@@ -133,6 +134,10 @@ private fun LazyListScope.taskGroup(
     }
 }
 
+private const val CARE_DAYS = 35L
+
+fun Tracker.isOverdue(today: LocalDate): Boolean = lastDone != null && lastDone < today.minusDays(CARE_DAYS)
+
 @Composable
 private fun CareList(chips: @Composable () -> Unit) {
     val lists = LocalContainer.current.lists
@@ -145,11 +150,10 @@ private fun CareList(chips: @Composable () -> Unit) {
     Notices(model)
     OnVisible { model.refresh() }
     Page("Tasks", state, model::refresh, add = "Add tracker" to { adding = true }, top = chips) { trackers ->
-        item { QuietText("Things that come round again. After 35 days they count as overdue.", Modifier.padding(vertical = 12.dp)) }
+        item { QuietText("Things that come round again. After $CARE_DAYS days they count as overdue.", Modifier.padding(vertical = 12.dp)) }
         items(trackers, { it.id }) { tracker ->
             val last = tracker.lastDone
-            val overdue = last != null && last < today.minusDays(35)
-            ItemRow(tracker.title, details = (last?.relative(today) ?: "Not done yet") + if (overdue) ", overdue" else "") {
+            ItemRow(tracker.title, details = (last?.relative(today) ?: "Not done yet") + if (tracker.isOverdue(today)) ", overdue" else "") {
                 if (last != today) {
                     TextButton(
                         { model.change { lists.setTrackerDate(tracker.id, today) } },

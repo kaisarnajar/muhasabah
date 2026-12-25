@@ -40,7 +40,7 @@ fun QuickAdd(modifier: Modifier) {
         Sheet("Add", { choosing = false }) {
             Quick.entries.forEach { quick ->
                 item(quick.name) {
-                    ItemRow(quick.label, onClick = { choosing = false; adding = quick }, leading = { Icon(quick.icon, null, tint = AppTheme.colors.goldText) })
+                    ItemRow(quick.label, onClick = { choosing = false; adding = quick }, leading = { Icon(quick.icon, null, tint = AppTheme.colors.accent) })
                 }
             }
         }

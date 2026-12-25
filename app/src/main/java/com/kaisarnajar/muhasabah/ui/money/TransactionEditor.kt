@@ -1,6 +1,5 @@
 package com.kaisarnajar.muhasabah.ui.money
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.Icon

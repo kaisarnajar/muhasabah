@@ -41,10 +41,10 @@ import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
 import com.kaisarnajar.muhasabah.ui.components.Page
-import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.ProgressLine
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.Tick
+import com.kaisarnajar.muhasabah.ui.components.underline
 import com.kaisarnajar.muhasabah.ui.forms.Confirm
 import com.kaisarnajar.muhasabah.ui.nav.LocalNavigator
 import com.kaisarnajar.muhasabah.ui.recordsViewModel
@@ -73,7 +73,6 @@ fun GoalsScreen() {
     Page(
         "Goals", state, model::refresh, LocalNavigator.current.back, add = "Add goal" to { adding = true },
         top = { Chips(listOf(null) + GOAL_CATEGORIES, category, { category = it }, Modifier.padding(bottom = 8.dp)) { it?.let(::goalCategory) ?: "All" } },
-        spacing = 12.dp,
     ) { goals ->
         val shown = goals.filter { category == null || it.category == category }.sortedBy { !it.isTopGoal }
         if (shown.isEmpty()) {
@@ -111,47 +110,45 @@ private fun GoalItem(
     val colors = AppTheme.colors
     var dragged by remember(goal.progress) { mutableStateOf<Float?>(null) }
     val progress = dragged?.roundToInt() ?: goal.progress
-    Panel(modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(
-                    Modifier.offset((-12).dp).clip(Radius.control).clickable { onDone(!goal.isCompleted) }.padding(12.dp).semantics {
-                        role = Role.Checkbox
-                        contentDescription = "${goal.title}, reached"
-                        toggleableState = if (goal.isCompleted) ToggleableState.On else ToggleableState.Off
-                    },
-                ) { Tick(goal.isCompleted) }
-                Column(Modifier.weight(1f).offset((-8).dp)) {
-                    if (goal.isTopGoal) Text("Main goal", style = AppTheme.type.caption, color = colors.goldText)
-                    Text(goal.title, style = AppTheme.type.heading)
-                }
-                MoreMenu(goal.title, *menu)
+    Column(modifier.underline().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                Modifier.offset((-12).dp).clip(Radius.control).clickable { onDone(!goal.isCompleted) }.padding(12.dp).semantics {
+                    role = Role.Checkbox
+                    contentDescription = "${goal.title}, reached"
+                    toggleableState = if (goal.isCompleted) ToggleableState.On else ToggleableState.Off
+                },
+            ) { Tick(goal.isCompleted) }
+            Column(Modifier.weight(1f).offset((-8).dp)) {
+                if (goal.isTopGoal) Text("Main goal", style = AppTheme.type.caption, color = colors.accent)
+                Text(goal.title, style = AppTheme.type.heading)
             }
-            goal.description?.takeIf { it.isNotBlank() }?.let { QuietText(it) }
-            QuietText(
-                listOfNotNull(
-                    goalCategory(goal.category), "${goal.priority.sentenceCase()} priority",
-                    goal.targetDate?.let { "${if (it < today && !goal.isCompleted) "was due" else "by"} ${it.short(today)}" },
-                ).joinToString(", "),
-            )
-            if (goal.isCompleted) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ProgressLine(1f, Modifier.weight(1f), colors.positive)
-                    Text("Reached", style = AppTheme.type.label, color = colors.positive)
-                }
-            } else {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Slider(
-                        progress.toFloat(), { dragged = it }, Modifier.weight(1f).semantics {
-                            contentDescription = "Progress of ${goal.title}"
-                            stateDescription = "$progress percent"
-                        },
-                        onValueChangeFinished = { dragged?.roundToInt()?.let { if (it != goal.progress) onProgress(it) else dragged = null } },
-                        valueRange = 0f..100f,
-                        colors = SliderDefaults.colors(thumbColor = colors.gold, activeTrackColor = colors.gold, inactiveTrackColor = colors.sunken),
-                    )
-                    Text("$progress%", style = AppTheme.type.amount)
-                }
+            MoreMenu(goal.title, *menu)
+        }
+        goal.description?.takeIf { it.isNotBlank() }?.let { QuietText(it) }
+        QuietText(
+            listOfNotNull(
+                goalCategory(goal.category), "${goal.priority.sentenceCase()} priority",
+                goal.targetDate?.let { "${if (it < today && !goal.isCompleted) "was due" else "by"} ${it.short(today)}" },
+            ).joinToString(", "),
+        )
+        if (goal.isCompleted) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ProgressLine(1f, Modifier.weight(1f))
+                Text("Reached", style = AppTheme.type.label, color = colors.accent)
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Slider(
+                    progress.toFloat(), { dragged = it }, Modifier.weight(1f).semantics {
+                        contentDescription = "Progress of ${goal.title}"
+                        stateDescription = "$progress percent"
+                    },
+                    onValueChangeFinished = { dragged?.roundToInt()?.let { if (it != goal.progress) onProgress(it) else dragged = null } },
+                    valueRange = 0f..100f,
+                    colors = SliderDefaults.colors(thumbColor = colors.accent, activeTrackColor = colors.accent, inactiveTrackColor = colors.sunken),
+                )
+                Text("$progress%", style = AppTheme.type.amount)
             }
         }
     }

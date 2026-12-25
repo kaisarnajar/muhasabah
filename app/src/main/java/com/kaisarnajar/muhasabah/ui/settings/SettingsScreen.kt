@@ -10,7 +10,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -30,14 +29,15 @@ import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kaisarnajar.muhasabah.BuildConfig
-import com.kaisarnajar.muhasabah.data.User
 import com.kaisarnajar.muhasabah.data.DeviceState
+import com.kaisarnajar.muhasabah.data.User
 import com.kaisarnajar.muhasabah.domain.CALCULATION_METHODS
 import com.kaisarnajar.muhasabah.domain.Prayer
 import com.kaisarnajar.muhasabah.domain.appDate
 import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.LocalSnackbar
 import com.kaisarnajar.muhasabah.ui.OnVisible
+import com.kaisarnajar.muhasabah.ui.components.Band
 import com.kaisarnajar.muhasabah.ui.components.Field
 import com.kaisarnajar.muhasabah.ui.components.GroupTitle
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
@@ -51,9 +51,9 @@ import com.kaisarnajar.muhasabah.ui.forms.rememberSaver
 import com.kaisarnajar.muhasabah.ui.lock.AppLock
 import com.kaisarnajar.muhasabah.ui.nav.LocalNavigator
 import com.kaisarnajar.muhasabah.ui.theme.Space
-import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen() {
@@ -88,8 +88,8 @@ fun SettingsScreen() {
         container.account.refreshUser()
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        TopBar("Settings", LocalNavigator.current.back)
+    Column(Modifier.fillMaxSize()) {
+        Band { TopBar("Settings", LocalNavigator.current.back) }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Space.margin).padding(bottom = Space.group)) {
             GroupTitle("Profile")
             ItemRow(user.name, details = "${user.email}\nMember since ${memberSince(user)}", onClick = { editingProfile = true }, maxLines = 3) {

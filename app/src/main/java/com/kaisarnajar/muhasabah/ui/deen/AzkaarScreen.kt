@@ -60,7 +60,7 @@ fun AzkaarScreen(startSleeping: Boolean) {
 @Composable
 private fun ZikrText(number: Int, zikr: Zikr) = SelectionContainer {
     Column(Modifier.padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("$number. ${zikr.title}", Modifier.semantics { heading() }, style = AppTheme.type.heading, color = AppTheme.colors.goldText)
+        Text("$number. ${zikr.title}", Modifier.semantics { heading() }, style = AppTheme.type.heading, color = AppTheme.colors.accent)
         ArabicText(zikr.arabic)
         Text(zikr.transliteration, color = AppTheme.colors.quietText)
         Text(zikr.translation)

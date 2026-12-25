@@ -273,7 +273,6 @@ data class Dashboard(
     val recovery: Recovery,
     val timetable: Timetable,
     val trackers: List<Tracker>,
-    val overdueTrackers: List<OverdueTracker>,
     val upcomingIslamicEvents: List<UpcomingEvent>,
 )
 
@@ -285,9 +284,6 @@ data class Ledger(val theyOweMe: Money, val iOweThem: Money)
 
 @Serializable
 data class Recovery(val latest: Moment?, val streakDays: Int?)
-
-@Serializable
-data class OverdueTracker(val title: String, val days: Int, val lastDone: Day?)
 
 @Serializable
 data class UpcomingEvent(

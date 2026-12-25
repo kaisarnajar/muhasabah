@@ -93,15 +93,15 @@ class AppFlowTest : AppTest() {
         waitFor(hasText("Wrong email or password."))
         type("Password", "right")
         press("Sign in")
-        waitFor(hasText("Today's prayers"))
+        waitFor(hasContentDescription("Alerts", substring = true))
     }
 
     @Test
     fun `a prayer is checked in from Home`() {
         signIn()
         press(hasContentDescription("Asr", substring = true) and SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick) and hasContentDescription("3:35", substring = true))
-        press(hasContentDescription("Asr: Individual"))
-        waitFor(hasContentDescription("Asr: Individual") and isSelected())
+        press(hasContentDescription("Asr: Prayed alone"))
+        waitFor(hasContentDescription("Asr: Prayed alone") and isSelected())
         until { requests.any { it.first.startsWith("PUT spiritual/days/2026-12-25/habits/") } }
         assertEquals("INDIVIDUAL", requests.last { it.first.startsWith("PUT") }.second["status"]!!.jsonPrimitive.content)
     }

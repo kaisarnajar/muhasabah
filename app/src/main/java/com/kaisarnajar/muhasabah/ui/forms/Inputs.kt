@@ -90,7 +90,7 @@ private fun OpeningField(value: String, label: String, icon: ImageVector, modifi
             unfocusedContainerColor = colors.surface,
             errorContainerColor = colors.surface,
             unfocusedBorderColor = colors.quietText.copy(alpha = 0.55f),
-            focusedBorderColor = colors.gold,
+            focusedBorderColor = colors.accent,
         ),
     )
 }
@@ -111,7 +111,7 @@ fun <T> ChoiceField(
         DropdownMenu(open, { open = false }, Modifier.heightIn(max = 420.dp), shape = Radius.control, containerColor = AppTheme.colors.surface) {
             options.forEach { option ->
                 DropdownMenuItem(
-                    { Text(text(option), color = if (option == value) AppTheme.colors.goldText else AppTheme.colors.text) },
+                    { Text(text(option), color = if (option == value) AppTheme.colors.accent else AppTheme.colors.text) },
                     { open = false; onChange(option) },
                 )
             }

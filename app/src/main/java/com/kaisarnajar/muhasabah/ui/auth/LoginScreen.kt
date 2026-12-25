@@ -1,16 +1,16 @@
 package com.kaisarnajar.muhasabah.ui.auth
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
@@ -31,9 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -49,18 +49,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kaisarnajar.muhasabah.data.ApiResult
 import com.kaisarnajar.muhasabah.data.repo.SessionRepository
-import com.kaisarnajar.muhasabah.domain.APP_ZONE
-import com.kaisarnajar.muhasabah.domain.minuteOfDay
-import com.kaisarnajar.muhasabah.ui.LocalContainer
-import com.kaisarnajar.muhasabah.ui.StatusBarOverSky
+import com.kaisarnajar.muhasabah.domain.Prayer
+import com.kaisarnajar.muhasabah.domain.PrayerStatus
+import com.kaisarnajar.muhasabah.ui.components.Band
 import com.kaisarnajar.muhasabah.ui.components.Field
 import com.kaisarnajar.muhasabah.ui.components.PrimaryButton
+import com.kaisarnajar.muhasabah.ui.components.WindowArt
 import com.kaisarnajar.muhasabah.ui.factoryOf
-import com.kaisarnajar.muhasabah.ui.sky.DayShape
-import com.kaisarnajar.muhasabah.ui.sky.Sky
-import com.kaisarnajar.muhasabah.ui.sky.SkyText
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
-import com.kaisarnajar.muhasabah.ui.theme.Radius
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -92,37 +88,27 @@ fun LoginScreen(viewModel: LoginViewModel = viewModel(factory = factoryOf { Logi
     // Not saved with the screen's state, which can be written to disk.
     var password by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
-    val clock = LocalContainer.current.clock
-    val minute = remember { clock.now().atZone(APP_ZONE).toLocalTime().minuteOfDay.toFloat() }
     val focus = LocalFocusManager.current
     val submit = {
         focus.clearFocus()
         viewModel.signIn(email, password)
     }
-    StatusBarOverSky(true)
     Column(
-        Modifier.fillMaxSize().background(AppTheme.colors.background).imePadding().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Sky(minute, DayShape.Default, Modifier.fillMaxWidth().height(380.dp)) {
-            Column(
-                Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 56.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text("Muhasabah", Modifier.semantics { heading() }, color = SkyText, style = AppTheme.type.display)
-                Text("Take a quiet look at your day.", color = SkyText, style = AppTheme.type.body)
+        Band {
+            Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = 24.dp)) {
+                Text("Muhasabah", Modifier.semantics { heading() }, style = AppTheme.type.display)
+                Text("Take a quiet look at your day.")
             }
+            Row(Modifier.padding(horizontal = 18.dp).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Prayer.entries.forEach { WindowArt(it, PrayerStatus.INDIVIDUAL, Modifier.weight(1f).aspectRatio(100 / 276f)) }
+            }
+            Spacer(Modifier.height(14.dp))
         }
         Column(
-            Modifier
-                .offset(y = (-28).dp)
-                .fillMaxWidth()
-                .clip(Radius.sheet)
-                .background(AppTheme.colors.background)
-                .widthIn(max = 480.dp)
-                .padding(horizontal = 24.dp)
-                .padding(top = 28.dp)
-                .navigationBarsPadding(),
+            Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 24.dp).padding(top = 28.dp, bottom = 24.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Sign in", Modifier.padding(bottom = 4.dp).semantics { heading() }, style = AppTheme.type.title)

@@ -145,7 +145,7 @@ private fun Entry(entry: JournalEntry, day: String?, modifier: Modifier, onClick
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             MoreMenu(entry.heading ?: entry.content.take(30), *menu)
-            if (entry.isPinned) Icon(Icons.Rounded.PushPin, "Pinned", Modifier.size(18.dp), tint = AppTheme.colors.goldText)
+            if (entry.isPinned) Icon(Icons.Rounded.PushPin, "Pinned", Modifier.size(18.dp), tint = AppTheme.colors.accent)
         }
     }
 }

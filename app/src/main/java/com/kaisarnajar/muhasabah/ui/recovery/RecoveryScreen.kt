@@ -1,7 +1,6 @@
 package com.kaisarnajar.muhasabah.ui.recovery
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -46,7 +44,6 @@ import com.kaisarnajar.muhasabah.ui.components.Chips
 import com.kaisarnajar.muhasabah.ui.components.Field
 import com.kaisarnajar.muhasabah.ui.components.Filter
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
-import com.kaisarnajar.muhasabah.ui.components.Line
 import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
 import com.kaisarnajar.muhasabah.ui.components.Page
@@ -63,7 +60,6 @@ import com.kaisarnajar.muhasabah.ui.money.heading
 import com.kaisarnajar.muhasabah.ui.nav.LocalNavigator
 import com.kaisarnajar.muhasabah.ui.recordsViewModel
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
-import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.Space
 import java.time.LocalDate
 import java.time.LocalTime
@@ -91,21 +87,22 @@ fun RecoveryScreen() {
         val years = (byDay.keys.map { it.year } + today.year).distinct().sortedDescending()
         item {
             Column(
-                Modifier.fillMaxWidth().clip(Radius.panel).background(AppTheme.colors.positiveSoft).padding(24.dp).semantics(mergeDescendants = true) {},
+                Modifier.fillMaxWidth().padding(top = 16.dp).semantics(mergeDescendants = true) {},
             ) {
-                if (days != null) Text("$days", style = AppTheme.type.display, color = AppTheme.colors.positive)
+                if (days != null && days > 0) QuietText("Clean for")
                 Text(
                     when (days) {
                         null -> "A quiet place for you"
-                        1 -> "day of recovery"
-                        else -> "days of recovery"
+                        0 -> "Today is a new start"
+                        1 -> "1 day"
+                        else -> "$days days"
                     },
-                    style = AppTheme.type.heading,
+                    style = if (days != null && days > 0) AppTheme.type.display else AppTheme.type.title,
                 )
                 Text(
                     when (days) {
                         null -> "Nothing is logged. If a hard moment comes, you can write about it here. Only you can see it."
-                        0 -> "Today is a new beginning. Be kind to yourself."
+                        0 -> "Be kind to yourself."
                         else -> "One day at a time. Every day counts, and none of them is lost."
                     },
                     Modifier.padding(top = 4.dp),
@@ -117,7 +114,7 @@ fun RecoveryScreen() {
                 SectionTitle("The year") { QuietText("${byDay.filterKeys { it.year == year }.values.sumOf { it.size }} logged") }
                 if (years.size > 1) Chips(years, year, { year = it }, inset = 0.dp) { "$it" }
                 Heatmap(year, today, byDay.mapValues { it.value.size })
-                QuietText("A square with a dot is a day with a log.")
+                QuietText("Filled squares are clean days. A ring is a day with a log.")
             }
         }
         item {
@@ -129,7 +126,6 @@ fun RecoveryScreen() {
         items(shown, { it.id }) { log ->
             val at = log.date.atZone(APP_ZONE)
             val label = "${at.toLocalDate().heading(today)}, ${formatTime(at.toLocalTime())}"
-            Line()
             ItemRow(label, Modifier.animateItem(), log.notes, { editing = log }) {
                 MoreMenu(label, MenuItem("Edit") { editing = log }, MenuItem("Delete", true) { deleting = log })
             }
@@ -173,12 +169,9 @@ private fun Heatmap(year: Int, today: LocalDate, counts: Map<LocalDate, Int>) {
                 val at = Offset(position / 7 * step, top + position % 7 * step)
                 val count = counts[day] ?: 0
                 when {
-                    count > 0 -> {
-                        drawRoundRect(colors.info.copy(alpha = if (count == 1) 0.65f else 1f), at, cell, corner)
-                        drawCircle(colors.background, 2.2f.dp.toPx(), at + Offset(cell.width / 2, cell.height / 2))
-                    }
+                    count > 0 -> drawCircle(colors.quietText, 4.5f.dp.toPx(), at + Offset(cell.width / 2, cell.height / 2), style = Stroke(1.8f.dp.toPx()))
                     day > today -> drawRoundRect(colors.line.copy(alpha = 0.6f), at, cell, corner, Stroke(1.dp.toPx()))
-                    else -> drawRoundRect(colors.positive.copy(alpha = 0.22f), at, cell, corner)
+                    else -> drawRoundRect(colors.accent.copy(alpha = 0.75f), at, cell, corner)
                 }
                 if (day.dayOfMonth == 1) {
                     drawText(measurer, day.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH), Offset(at.x, 0f), monthStyle, softWrap = false)

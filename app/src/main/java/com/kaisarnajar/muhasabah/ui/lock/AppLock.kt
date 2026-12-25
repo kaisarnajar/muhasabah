@@ -25,8 +25,10 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.fragment.app.FragmentActivity
-import com.kaisarnajar.muhasabah.ui.components.Arch
+import com.kaisarnajar.muhasabah.domain.Prayer
+import com.kaisarnajar.muhasabah.domain.PrayerStatus
 import com.kaisarnajar.muhasabah.ui.components.PrimaryButton
+import com.kaisarnajar.muhasabah.ui.components.SmallWindow
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -89,7 +91,7 @@ fun LockScreen(activity: FragmentActivity, onOpen: () -> Unit) {
             Modifier.fillMaxSize().background(AppTheme.colors.background).padding(32.dp),
             Arrangement.spacedBy(24.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
         ) {
-            Arch(0.6f, width = 72.dp)
+            SmallWindow(Prayer.ISHA, PrayerStatus.NONE, 88.dp)
             Text("Muhasabah is locked", style = AppTheme.type.title)
             PrimaryButton("Unlock", ask)
         }

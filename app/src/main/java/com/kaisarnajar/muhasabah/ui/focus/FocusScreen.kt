@@ -37,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalView
@@ -236,7 +235,7 @@ private fun LabelField(saved: String, onSave: (String) -> Unit) {
     Field(text, { text = it.take(500); onSave(text) }, "What are you working on? (optional)", keyboard = Sentences)
 }
 
-/** The session as a ring of light that empties as time passes. */
+/** The session as a ring that empties as time passes. */
 @Composable
 private fun Ring(focus: FocusState, left: Duration, modifier: Modifier) {
     val colors = AppTheme.colors
@@ -254,7 +253,7 @@ private fun Ring(focus: FocusState, left: Duration, modifier: Modifier) {
             drawArc(colors.sunken, 0f, 360f, false, at, box, style = Stroke(stroke))
             if (share > 0f) {
                 drawArc(
-                    Brush.linearGradient(listOf(colors.gold, colors.goldText)), -90f, 360f * share, false, at, box,
+                    colors.accent, -90f, 360f * share, false, at, box,
                     alpha = if (focus.pausedLeft != null) 0.5f else 1f, style = Stroke(stroke, cap = StrokeCap.Round),
                 )
             }

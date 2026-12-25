@@ -1,28 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A crescent above the horizon, and its light on the water: the day ends, and you look back on it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#D4A737"
-        android:pathData="M62.5,34.2 A16.5,16.5 0 1,0 66.9,58.6 A13.4,13.4 0 1,1 62.5,34.2 Z" />
-    <path
-        android:pathData="M33,68.5 H75"
-        android:strokeWidth="2.6"
-        android:strokeColor="#F3E6C2"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M41,74.5 H67"
-        android:strokeWidth="2.6"
-        android:strokeAlpha="0.65"
-        android:strokeColor="#D4A737"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M48.5,80.5 H59.5"
-        android:strokeWidth="2.6"
-        android:strokeAlpha="0.4"
-        android:strokeColor="#D4A737"
-        android:strokeLineCap="round" />
+    <!-- One prayer window, open to the sky of Fajr. -->
+    <group
+        android:scaleX="0.7"
+        android:scaleY="0.7"
+        android:translateX="19"
+        android:translateY="20.4">
+        <path
+            android:fillColor="#FBE0D3"
+            android:pathData="M23,86 V40 C23,26 37,23 50,10 C63,23 77,26 77,40 V86 Z" />
+        <group>
+            <clip-path android:pathData="M29,86 V41 C29,30 40,27 50,17 C60,27 71,30 71,41 V86 Z" />
+            <path android:pathData="M20,10 H80 V90 H20 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:endX="0"
+                        android:endY="90"
+                        android:startX="0"
+                        android:startY="10"
+                        android:type="linear"
+                        android:startColor="#2F3F86"
+                        android:endColor="#F3A5A0" />
+                </aapt:attr>
+            </path>
+            <path
+                android:fillColor="#FBF4E0"
+                android:pathData="M54.5,36 a10,10 0 1,0 7,15.5 a8.5,8.5 0 1,1 -7,-15.5 z" />
+            <path
+                android:fillColor="#29305F"
+                android:pathData="M20,75 q16,-10 30,-3 t30,-5 V100 H20 Z" />
+        </group>
+    </group>
 </vector>

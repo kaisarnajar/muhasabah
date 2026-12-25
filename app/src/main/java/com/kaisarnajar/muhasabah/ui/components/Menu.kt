@@ -64,7 +64,7 @@ fun ItemRow(
     trailing: @Composable () -> Unit = {},
 ) {
     Row(
-        modifier.fillMaxWidth().clip(Radius.control)
+        modifier.fillMaxWidth().underline().clip(Radius.control)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .heightIn(min = 60.dp).padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -82,8 +82,8 @@ fun ItemRow(
 /** A quiet heading between groups of a list, such as a day. */
 @Composable
 fun GroupTitle(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
-    Row(modifier.fillMaxWidth().padding(top = 24.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, Modifier.weight(1f).semantics { heading() }, style = AppTheme.type.label, color = AppTheme.colors.goldText)
+    Row(modifier.fillMaxWidth().padding(top = 28.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, Modifier.weight(1f).semantics { heading() }, style = AppTheme.type.section)
         if (trailing != null) QuietText(trailing)
     }
 }
@@ -92,7 +92,7 @@ fun GroupTitle(text: String, modifier: Modifier = Modifier, trailing: String? = 
 fun SwitchRow(title: String, on: Boolean, modifier: Modifier = Modifier, details: String? = null, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     val colors = AppTheme.colors
     Row(
-        modifier.fillMaxWidth().clip(Radius.control).toggleable(on, enabled, Role.Switch, onValueChange = onChange).heightIn(min = 56.dp).padding(vertical = 6.dp),
+        modifier.fillMaxWidth().underline().clip(Radius.control).toggleable(on, enabled, Role.Switch, onValueChange = onChange).heightIn(min = 56.dp).padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -102,7 +102,7 @@ fun SwitchRow(title: String, on: Boolean, modifier: Modifier = Modifier, details
         Switch(
             on, null, enabled = enabled,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = colors.onGold, checkedTrackColor = colors.gold, uncheckedThumbColor = colors.quietText,
+                checkedThumbColor = colors.onAccent, checkedTrackColor = colors.accent, uncheckedThumbColor = colors.quietText,
                 uncheckedTrackColor = colors.sunken, uncheckedBorderColor = colors.quietText.copy(alpha = 0.55f),
             ),
         )

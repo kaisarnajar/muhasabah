@@ -10,7 +10,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,11 +37,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -64,7 +65,7 @@ import com.kaisarnajar.muhasabah.ui.theme.Space
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable (() -> Unit)? = null) {
     Row(modifier.fillMaxWidth().heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, Modifier.weight(1f).semantics { heading() }, style = AppTheme.type.heading)
+        Text(text, Modifier.weight(1f).semantics { heading() }, style = AppTheme.type.section)
         trailing?.invoke()
     }
 }
@@ -87,16 +88,16 @@ fun PrimaryButton(
         onClick = { if (!busy) onClick() },
         modifier = modifier.heightIn(min = 52.dp),
         enabled = enabled,
-        shape = Radius.control,
+        shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = colors.gold,
-            contentColor = colors.onGold,
+            containerColor = colors.accent,
+            contentColor = colors.onAccent,
             disabledContainerColor = colors.sunken,
             disabledContentColor = colors.quietText,
         ),
     ) {
         if (busy) {
-            CircularProgressIndicator(Modifier.size(18.dp), color = colors.onGold, strokeWidth = 2.dp)
+            CircularProgressIndicator(Modifier.size(18.dp), color = colors.onAccent, strokeWidth = 2.dp)
             Spacer(Modifier.width(10.dp))
         }
         Text(text, style = AppTheme.type.body.copy(fontWeight = AppTheme.type.label.fontWeight))
@@ -105,13 +106,14 @@ fun PrimaryButton(
 
 /** A thin bar that moves to its new value. */
 @Composable
-fun ProgressLine(progress: Float, modifier: Modifier = Modifier, color: Color = AppTheme.colors.gold, height: Dp = 6.dp) {
+fun ProgressLine(progress: Float, modifier: Modifier = Modifier, brush: Brush? = null, height: Dp = 6.dp) {
     val shown by animateFloatAsState(progress.coerceIn(0f, 1f), if (AppTheme.reducedMotion) snap() else tween(500), label = "progress")
     val track = AppTheme.colors.sunken
+    val fill = brush ?: SolidColor(AppTheme.colors.accent)
     Canvas(modifier.fillMaxWidth().height(height)) {
         val radius = CornerRadius(size.height / 2)
         drawRoundRect(track, cornerRadius = radius)
-        if (shown > 0f) drawRoundRect(color, size = Size(maxOf(size.width * shown, size.height), size.height), cornerRadius = radius)
+        if (shown > 0f) drawRoundRect(fill, size = Size(maxOf(size.width * shown, size.height), size.height), cornerRadius = radius)
     }
 }
 
@@ -120,12 +122,12 @@ fun ProgressLine(progress: Float, modifier: Modifier = Modifier, color: Color = 
 fun Tick(checked: Boolean, modifier: Modifier = Modifier) {
     val colors = AppTheme.colors
     val shown by animateFloatAsState(if (checked) 1f else 0f, if (AppTheme.reducedMotion) snap() else tween(220), label = "tick")
-    val ring by animateColorAsState(if (checked) colors.positive else colors.quietText.copy(alpha = 0.7f), label = "ring")
+    val ring by animateColorAsState(if (checked) colors.accent else colors.quietText.copy(alpha = 0.7f), label = "ring")
     Canvas(modifier.size(24.dp)) {
         val r = size.minDimension / 2 - 1.dp.toPx()
         drawCircle(ring, r, style = Stroke(1.6.dp.toPx()))
         if (shown > 0f) {
-            drawCircle(colors.positive, r * shown)
+            drawCircle(colors.accent, r * shown)
             val path = Path().apply {
                 moveTo(size.width * 0.31f, size.height * 0.52f)
                 lineTo(size.width * 0.45f, size.height * 0.65f)
@@ -149,6 +151,7 @@ fun CheckRow(
     Row(
         modifier
             .fillMaxWidth()
+            .underline()
             .clip(Radius.control)
             .toggleable(checked, role = Role.Checkbox) {
                 haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -168,18 +171,6 @@ fun CheckRow(
         )
         trailing()
     }
-}
-
-@Composable
-fun Panel(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
-    Box(
-        modifier
-            .fillMaxWidth()
-            .clip(Radius.panel)
-            .background(AppTheme.colors.surface)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(20.dp),
-    ) { content() }
 }
 
 /** Shown above saved data when the phone is offline or the last refresh failed. */
@@ -210,8 +201,8 @@ fun Message(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(icon, null, Modifier.size(32.dp), tint = AppTheme.colors.goldText)
-        Text(title, style = AppTheme.type.heading, textAlign = TextAlign.Center)
+        Icon(icon, null, Modifier.size(32.dp), tint = AppTheme.colors.accent)
+        Text(title, style = AppTheme.type.section, textAlign = TextAlign.Center)
         QuietText(text, textAlign = TextAlign.Center)
         if (action != null) PrimaryButton(action, onAction, Modifier.padding(top = 12.dp))
     }
@@ -232,7 +223,7 @@ fun Placeholder(modifier: Modifier = Modifier) {
 @Composable
 fun LoadingBlocks(modifier: Modifier = Modifier) {
     Column(
-        modifier.padding(Space.margin).semantics { contentDescription = "Loading" },
+        modifier.padding(vertical = 20.dp).semantics { contentDescription = "Loading" },
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Placeholder(Modifier.fillMaxWidth(0.45f).height(22.dp))
@@ -242,7 +233,14 @@ fun LoadingBlocks(modifier: Modifier = Modifier) {
     }
 }
 
-/** A thin line between items of a list. */
+/** The thin line below an item of a list. */
+@Composable
+fun Modifier.underline(): Modifier {
+    val color = AppTheme.colors.line
+    return drawBehind { drawLine(color, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }
+}
+
+/** A thin line between larger parts of a list. */
 @Composable
 fun Line(modifier: Modifier = Modifier) {
     val color = AppTheme.colors.line

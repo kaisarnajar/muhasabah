@@ -39,7 +39,6 @@ import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.components.Chips
 import com.kaisarnajar.muhasabah.ui.components.GroupTitle
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
-import com.kaisarnajar.muhasabah.ui.components.Line
 import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
@@ -144,7 +143,7 @@ fun <T : Record> Library(
                 val count = described.count { it.folderId == shelf.id }
                 ItemRow(
                     shelf.name, Modifier.animateItem(), if (count == 1) "1 $one" else "$count $many", { open = shelf.id },
-                    leading = { Icon(Icons.Rounded.Folder, null, tint = AppTheme.colors.gold) },
+                    leading = { Icon(Icons.Rounded.Folder, null, tint = AppTheme.colors.accent) },
                 ) { MoreMenu(shelf.name, MenuItem("Rename") { renaming = shelf }, MenuItem("Delete folder", true) { deletingFolder = shelf }) }
             }
             if (shown.isNotEmpty()) item("unfiled") { GroupTitle("Not in a folder") }
@@ -164,7 +163,7 @@ fun <T : Record> Library(
                     item.title, details = listOfNotNull(item.subtitle, item.text?.lineSequence()?.firstOrNull { it.isNotBlank() }?.take(90)).joinToString("\n"),
                     onClick = { reading = item.id },
                 ) {
-                    if (item.pinned) Icon(Icons.Rounded.PushPin, "Pinned", Modifier.size(18.dp), tint = AppTheme.colors.goldText)
+                    if (item.pinned) Icon(Icons.Rounded.PushPin, "Pinned", Modifier.size(18.dp), tint = AppTheme.colors.accent)
                     item.link?.let { link -> IconButton({ openLink(link) }) { Icon(Icons.AutoMirrored.Rounded.OpenInNew, "Open ${item.title}") } }
                     MoreMenu(
                         item.title,
@@ -173,7 +172,6 @@ fun <T : Record> Library(
                         MenuItem("Delete", true) { deleting = item },
                     )
                 }
-                Line()
             }
         }
     }

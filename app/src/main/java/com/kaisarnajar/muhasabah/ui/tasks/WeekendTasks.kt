@@ -93,7 +93,7 @@ fun WeekendTasks(chips: @Composable () -> Unit) {
                 weeks.forEach { week ->
                     Text(
                         week.short(today), Modifier.width(CELL), textAlign = TextAlign.Center, style = AppTheme.type.caption,
-                        color = if (week == today.monday) AppTheme.colors.goldText else AppTheme.colors.quietText,
+                        color = if (week == today.monday) AppTheme.colors.accent else AppTheme.colors.quietText,
                     )
                 }
             }
@@ -134,7 +134,7 @@ private fun Mark(task: String, week: LocalDate, status: WeekStatus, today: Local
         DropdownMenu(open, { open = false }, shape = Radius.control, containerColor = AppTheme.colors.surface) {
             WeekStatus.entries.forEach {
                 DropdownMenuItem(
-                    { Text(if (it == WeekStatus.UNMARKED) "Clear mark" else it.label, color = if (it == status) AppTheme.colors.goldText else AppTheme.colors.text) },
+                    { Text(if (it == WeekStatus.UNMARKED) "Clear mark" else it.label, color = if (it == status) AppTheme.colors.accent else AppTheme.colors.text) },
                     { open = false; if (it != status || it == WeekStatus.UNMARKED) onChange(it) },
                 )
             }

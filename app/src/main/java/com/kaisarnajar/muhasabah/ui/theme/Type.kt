@@ -37,11 +37,13 @@ private fun style(size: Int, line: Int, weight: Int, spacing: TextUnit = 0.em, f
 
 @Immutable
 class AppType {
-    val display = style(48, 52, 600, (-0.03).em, figures = true)
-    val figure = style(32, 38, 600, (-0.02).em, figures = true)
-    val title = style(24, 30, 700, (-0.015).em)
-    val heading = style(17, 24, 700, (-0.005).em)
-    val amount = style(17, 24, 700, figures = true)
+    val display = style(52, 58, 500, (-0.02).em, figures = true)
+    val figure = style(34, 40, 500, (-0.02).em, figures = true)
+    val title = style(28, 34, 500, (-0.015).em)
+    val section = style(21, 28, 500, (-0.01).em)
+    val window = style(16, 20, 500)
+    val heading = style(16, 23, 700)
+    val amount = style(16, 23, 700, figures = true)
     val body = style(15, 22, 500)
     val label = style(13, 18, 600)
     val caption = style(12, 16, 500, 0.005.em)

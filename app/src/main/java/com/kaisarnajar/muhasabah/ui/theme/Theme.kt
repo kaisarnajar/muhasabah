@@ -43,22 +43,22 @@ object Space {
 }
 
 object Radius {
-    val control = RoundedCornerShape(12.dp)
+    val control = RoundedCornerShape(14.dp)
     val panel = RoundedCornerShape(20.dp)
     val sheet = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 }
 
 /** Material parts (sheets, dialogs, fields, menus) take their colours from the app's own palette. */
 private fun AppColors.toMaterial() = (if (isDark) darkColorScheme() else lightColorScheme()).copy(
-    primary = goldText,
-    onPrimary = if (isDark) onGold else surface,
-    primaryContainer = goldSoft,
-    onPrimaryContainer = goldText,
+    primary = accent,
+    onPrimary = onAccent,
+    primaryContainer = accentSoft,
+    onPrimaryContainer = accent,
     secondary = quietText,
     onSecondary = background,
-    secondaryContainer = goldSoft,
-    onSecondaryContainer = goldText,
-    tertiary = info,
+    secondaryContainer = accentSoft,
+    onSecondaryContainer = accent,
+    tertiary = accent,
     background = background,
     onBackground = text,
     surface = surface,
@@ -81,7 +81,7 @@ private fun AppColors.toMaterial() = (if (isDark) darkColorScheme() else lightCo
     onErrorContainer = negative,
     inverseSurface = text,
     inverseOnSurface = background,
-    inversePrimary = if (isDark) LightColors.goldText else DarkColors.goldText,
+    inversePrimary = if (isDark) LightColors.accent else DarkColors.accent,
 )
 
 private fun AppType.toMaterial() = Typography(

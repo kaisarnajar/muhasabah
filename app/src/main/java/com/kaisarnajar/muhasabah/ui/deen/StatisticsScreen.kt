@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.EditCalendar
@@ -31,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -51,25 +51,26 @@ import com.kaisarnajar.muhasabah.domain.quranText
 import com.kaisarnajar.muhasabah.domain.status
 import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.OnVisible
-import com.kaisarnajar.muhasabah.ui.components.Arch
+import com.kaisarnajar.muhasabah.ui.components.DayArch
 import com.kaisarnajar.muhasabah.ui.components.Filter
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
 import com.kaisarnajar.muhasabah.ui.components.Line
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.Page
-import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.PeriodChips
-import com.kaisarnajar.muhasabah.ui.components.PrayerArch
 import com.kaisarnajar.muhasabah.ui.components.ProgressLine
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SectionTitle
 import com.kaisarnajar.muhasabah.ui.components.Sheet
+import com.kaisarnajar.muhasabah.ui.components.SmallWindow
+import com.kaisarnajar.muhasabah.ui.components.dayLight
 import com.kaisarnajar.muhasabah.ui.components.label
+import com.kaisarnajar.muhasabah.ui.components.sky
 import com.kaisarnajar.muhasabah.ui.forms.PickDate
+import com.kaisarnajar.muhasabah.ui.money.heading
 import com.kaisarnajar.muhasabah.ui.nav.DeenRoute
 import com.kaisarnajar.muhasabah.ui.nav.LocalNavigator
 import com.kaisarnajar.muhasabah.ui.nav.RegisterRoute
-import com.kaisarnajar.muhasabah.ui.money.heading
 import com.kaisarnajar.muhasabah.ui.resourceViewModel
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Radius
@@ -109,9 +110,9 @@ fun StatisticsScreen() {
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                     QuietText("Prayed, ${filter.label(today).lowercase()}")
                     Text("${if (total == 0) 0 else prayed * 100 / total}%", style = AppTheme.type.display)
-                    QuietText("$prayed of $total prayers, ${five.sumOf { it.jamaat }} in jamaat")
+                    QuietText("$prayed of $total prayers, ${five.sumOf { it.jamaat }} with jama'at")
                 }
-                Arch(if (total == 0) 0f else prayed / total.toFloat(), width = 64.dp)
+                DayArch(if (total == 0) 0f else prayed / total.toFloat(), 64.dp)
             }
         }
         item("matrix") { Matrix(history, today) }
@@ -128,18 +129,19 @@ fun StatisticsScreen() {
         }
         item("quran") {
             val quran = quranCount(days)
-            Panel(onClick = {
-                details = Details("Quran memorization", days.filter { Memorization.parse(it.quranMemorization) != null }
-                    .map { Triple(it.date, quranText(it.quranMemorization, surahs).orEmpty(), null) })
-            }) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionTitle("Quran memorization")
-                    Row {
-                        listOf(quran.days to "days", quran.verses to "verses", quran.surahs to "surahs").forEach { (n, label) ->
-                            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                                Text("$n", style = AppTheme.type.title)
-                                QuietText(label)
-                            }
+            Column(
+                Modifier.clickable(role = Role.Button, onClickLabel = "Show days") {
+                    details = Details("Quran memorization", days.filter { Memorization.parse(it.quranMemorization) != null }
+                        .map { Triple(it.date, quranText(it.quranMemorization, surahs).orEmpty(), null) })
+                },
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SectionTitle("Quran memorization")
+                Row {
+                    listOf(quran.days to "days", quran.verses to "verses", quran.surahs to "surahs").forEach { (n, label) ->
+                        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                            Text("$n", style = AppTheme.type.figure)
+                            QuietText(label)
                         }
                     }
                 }
@@ -162,9 +164,9 @@ fun StatisticsScreen() {
         Sheet(shown.title, { details = null }) {
             if (shown.lines.isEmpty()) item { QuietText("Nothing in this period.") }
             items(shown.lines) { (day, text, status) ->
-                Line()
                 ItemRow(day.heading(today), details = text, onClick = { details = null; navigator.open(DeenRoute(day.toString())) }) {
-                    if (status != null) PrayerArch(status, width = 22.dp)
+                    val prayer = Prayer.ofHabit(shown.title)
+                    if (status != null && prayer != null) SmallWindow(prayer, status, 26.dp)
                 }
             }
         }
@@ -181,15 +183,15 @@ private fun PrayerLine(count: PrayerCount, onClick: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(count.prayer)
-                QuietText("${count.completed} of ${count.total} days" + if (count.prayer != TAHAJJUD) ", ${count.jamaat} in jamaat" else ", optional")
+                QuietText("${count.completed} of ${count.total} days" + if (count.prayer != TAHAJJUD) ", ${count.jamaat} with jama'at" else ", optional")
             }
             Text("${count.percent}%", style = AppTheme.type.amount)
         }
-        ProgressLine(count.completed / count.total.toFloat())
+        ProgressLine(count.completed / count.total.toFloat(), brush = Prayer.ofHabit(count.prayer)?.let { Brush.horizontalGradient(it.sky.marks(AppTheme.colors.isDark)) }, height = 10.dp)
     }
 }
 
-/** Four weeks at a glance: a column for each day, a row for each prayer. */
+/** Four weeks as a mosaic: a column for each day, a row for each prayer. */
 @Composable
 private fun Matrix(history: List<SpiritualHistoryDay>, today: LocalDate) {
     val colors = AppTheme.colors
@@ -197,14 +199,14 @@ private fun Matrix(history: List<SpiritualHistoryDay>, today: LocalDate) {
     val byDate = history.associateBy { it.date }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionTitle("Last four weeks")
+        val large = isLargeText()
+        val row = if (large) 36.dp else 24.dp
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (!isLargeText()) {
-                Column(Modifier.width(60.dp)) {
-                    Prayer.entries.forEach { Column(Modifier.height(24.dp), Arrangement.Center) { QuietText(it.habit) } }
-                }
+            Column(Modifier.width(if (large) 116.dp else 60.dp)) {
+                Prayer.entries.forEach { Column(Modifier.height(row), Arrangement.Center) { QuietText(it.habit) } }
             }
             Canvas(
-                Modifier.weight(1f).height(120.dp).semantics {
+                Modifier.weight(1f).height(row * Prayer.entries.size).semantics {
                     contentDescription = Prayer.entries.joinToString(prefix = "Last four weeks. ") { p ->
                         "${p.habit} on ${days.count { (byDate[it]?.status(p.habit) ?: PrayerStatus.NONE) != PrayerStatus.NONE }} days"
                     }
@@ -213,20 +215,21 @@ private fun Matrix(history: List<SpiritualHistoryDay>, today: LocalDate) {
                 val step = size.width / MATRIX_DAYS
                 val w = step * 0.72f
                 val h = 16.dp.toPx()
-                val radius = CornerRadius(w / 2)
+                val radius = CornerRadius(3.dp.toPx())
                 days.forEachIndexed { x, day ->
                     Prayer.entries.forEachIndexed { y, prayer ->
-                        val at = Offset(x * step, y * 24.dp.toPx() + 4.dp.toPx())
+                        val at = Offset(x * step, y * row.toPx() + (row.toPx() - h) / 2)
+                        val sky = Brush.verticalGradient(prayer.sky.marks(colors.isDark), at.y, at.y + h)
                         when (byDate[day]?.status(prayer.habit) ?: PrayerStatus.NONE) {
-                            PrayerStatus.JAMAAT -> drawRoundRect(colors.gold, at, Size(w, h), radius)
-                            PrayerStatus.INDIVIDUAL -> drawRoundRect(colors.gold, at + Offset(0f, h * 0.45f), Size(w, h * 0.55f), radius)
+                            PrayerStatus.JAMAAT -> drawRoundRect(sky, at, Size(w, h), radius)
+                            PrayerStatus.INDIVIDUAL -> drawRoundRect(sky, at + Offset(0f, h * 0.45f), Size(w, h * 0.55f), radius)
                             PrayerStatus.NONE -> drawRoundRect(colors.line, at + Offset(0.5f, 0.5f), Size(w, h), radius, Stroke(1.dp.toPx()))
                         }
                     }
                 }
             }
         }
-        QuietText("A full mark is jamaat, a half mark is individual, and an outline is not prayed.")
+        QuietText("A full mark is with jama'at, a half mark is prayed alone, and an outline is not prayed.")
     }
 }
 
@@ -252,8 +255,7 @@ fun RegisterScreen() {
         if (days.isEmpty()) {
             item { Message(Icons.Rounded.CalendarToday, "No days here", "Open a past day to fill it in.", action = "Choose a day") { picking = true } }
         }
-        itemsIndexed(days, { _, day -> day.date.toString() }) { i, day ->
-            if (i > 0) Line()
+        items(days, { it.date.toString() }) { day ->
             val others = day.habits.count { it.isCompleted } - day.prayers
             ItemRow(
                 day.date.heading(today),
@@ -263,7 +265,7 @@ fun RegisterScreen() {
                     day.shortcomings?.takeIf { it.isNotBlank() }?.let { "Shortcomings: $it" },
                 ).joinToString("\n"),
                 onClick = { navigator.open(DeenRoute(day.date.toString())) },
-            ) { Arch(if (day.prayers == 5) 1f else day.prayers * 0.16f, width = 24.dp) }
+            ) { DayArch(dayLight(day.prayers), 24.dp) }
         }
     }
     if (picking) PickDate(today.minusDays(1), today, { picking = false }) { picking = false; navigator.open(DeenRoute(it.toString())) }

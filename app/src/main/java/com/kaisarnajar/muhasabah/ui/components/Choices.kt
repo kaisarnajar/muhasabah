@@ -1,7 +1,6 @@
 package com.kaisarnajar.muhasabah.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
@@ -31,10 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kaisarnajar.muhasabah.domain.DateRange
@@ -42,7 +42,6 @@ import com.kaisarnajar.muhasabah.domain.Period
 import com.kaisarnajar.muhasabah.domain.range
 import com.kaisarnajar.muhasabah.ui.short
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
-import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.Space
 import java.time.Instant
 import java.time.LocalDate
@@ -80,14 +79,13 @@ fun <T> Chips(
                     .onPlaced { if (on) chosen = it.positionInParent().x.toInt().let { x -> x..x + it.size.width } }
                     .heightIn(min = 48.dp)
                     .padding(vertical = 5.dp)
-                    .clip(Radius.control)
-                    .background(if (on) colors.goldSoft else colors.background)
-                    .border(1.dp, if (on) colors.gold.copy(alpha = 0.6f) else colors.line, Radius.control)
+                    .clip(CircleShape)
+                    .background(if (on) colors.text else colors.text.copy(alpha = 0.07f))
                     .selectable(on, role = Role.Tab) { onSelect(option) }
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label(option), style = AppTheme.type.label, color = if (on) colors.goldText else colors.quietText, maxLines = 1)
+                Text(label(option), style = AppTheme.type.label, color = if (on) colors.background else colors.text, maxLines = 1)
             }
         }
     }
@@ -166,14 +164,14 @@ fun SearchField(value: String, onChange: (String) -> Unit, label: String, modifi
 @Composable
 fun TwoWay(first: String, other: String, second: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
     val colors = AppTheme.colors
-    Row(modifier.fillMaxWidth().clip(Radius.control).background(colors.sunken).padding(4.dp).selectableGroup()) {
+    Row(modifier.fillMaxWidth().clip(CircleShape).background(colors.sunken).padding(4.dp).selectableGroup()) {
         listOf(first to false, other to true).forEach { (label, value) ->
             val on = value == second
             Box(
-                Modifier.weight(1f).heightIn(min = 48.dp).clip(Radius.control).background(if (on) colors.surface else colors.sunken)
+                Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).background(if (on) colors.text else colors.sunken)
                     .selectable(on, role = Role.RadioButton) { onChange(value) }.padding(8.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(label, style = AppTheme.type.label, color = if (on) colors.text else colors.quietText) }
+            ) { Text(label, style = AppTheme.type.label, color = if (on) colors.background else colors.text) }
         }
     }
 }

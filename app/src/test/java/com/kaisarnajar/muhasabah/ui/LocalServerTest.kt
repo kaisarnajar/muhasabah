@@ -1,5 +1,7 @@
 package com.kaisarnajar.muhasabah.ui
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -44,7 +46,7 @@ class LocalServerTest : AppTest() {
         check(server.startsWith("http://127.0.0.1:") || server.startsWith("http://localhost:")) { "Only for a server on this computer" }
         open(server)
         signIn("test2@example.com", "password123")
-        waitFor(hasText("Today's prayers"))
+        waitFor(hasContentDescription("Alerts", substring = true))
     }
 
     /** What the server has now, not what the phone thinks. */
@@ -322,9 +324,10 @@ class LocalServerTest : AppTest() {
     @Test
     fun checkIn() {
         press("Deen")
-        press(hasContentDescription("Fajr: Jamaat"))
+        press(hasContentDescription("Fajr", substring = true) and SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick))
+        press(hasContentDescription("Fajr: With jama'at"))
         until { day().habits.first { it.name == "Fajr" }.let { it.isCompleted && it.prayedWithJamaat } }
-        press(hasContentDescription("Fajr: Not prayed"))
+        press(hasContentDescription("Fajr: Not yet"))
         until { !day().habits.first { it.name == "Fajr" }.isCompleted }
         press(hasText("Add") or hasText("Change"))
         type("To verse", "3")
@@ -341,8 +344,7 @@ class LocalServerTest : AppTest() {
 
     @Test
     fun prayerSettings() {
-        press("More")
-        press(hasText("Profile, prayer times, reminders and privacy"))
+        more("Settings")
         press(hasText(CALCULATION_METHODS.values.first(), substring = true))
         type("Name of the place", name)
         type("Latitude", "34.0837")
@@ -364,8 +366,7 @@ class LocalServerTest : AppTest() {
 
     @Test
     fun settings() {
-        press("More")
-        press(hasText("Profile, prayer times, reminders and privacy"))
+        more("Settings")
         press(hasText("test2@example.com", substring = true))
         type("Name", name)
         save()

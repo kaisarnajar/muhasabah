@@ -51,7 +51,7 @@ fun Field(
             errorContainerColor = colors.surface,
             disabledContainerColor = colors.sunken,
             unfocusedBorderColor = colors.quietText.copy(alpha = 0.55f),
-            focusedBorderColor = colors.gold,
+            focusedBorderColor = colors.accent,
         ),
     )
 }

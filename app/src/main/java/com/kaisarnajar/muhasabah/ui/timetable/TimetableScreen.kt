@@ -41,6 +41,7 @@ import com.kaisarnajar.muhasabah.domain.APP_ZONE
 import com.kaisarnajar.muhasabah.domain.CALCULATION_METHODS
 import com.kaisarnajar.muhasabah.domain.GYM_TIMES
 import com.kaisarnajar.muhasabah.domain.Prayer
+import com.kaisarnajar.muhasabah.domain.PrayerStatus
 import com.kaisarnajar.muhasabah.domain.Slot
 import com.kaisarnajar.muhasabah.domain.SlotKind
 import com.kaisarnajar.muhasabah.domain.formatTime
@@ -51,8 +52,8 @@ import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.components.Field
 import com.kaisarnajar.muhasabah.ui.components.Page
-import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.QuietText
+import com.kaisarnajar.muhasabah.ui.components.SmallWindow
 import com.kaisarnajar.muhasabah.ui.forms.ChoiceField
 import com.kaisarnajar.muhasabah.ui.forms.Editor
 import com.kaisarnajar.muhasabah.ui.forms.Sentences
@@ -63,6 +64,7 @@ import com.kaisarnajar.muhasabah.ui.rememberNow
 import com.kaisarnajar.muhasabah.ui.resourceViewModel
 import com.kaisarnajar.muhasabah.ui.settings.PrayerSettingsEditor
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
+import com.kaisarnajar.muhasabah.ui.theme.Space
 import com.kaisarnajar.muhasabah.ui.theme.isLargeText
 import java.time.LocalTime
 
@@ -90,29 +92,28 @@ fun TimetableScreen() {
         actions = { if (state.value != null) IconButton({ editing = true }) { Icon(Icons.Rounded.Edit, "Edit timetable") } },
     ) { timetable ->
         item("prayers") {
-            Panel(Modifier.padding(bottom = 24.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    val settings = session?.user?.settings
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Prayer times", style = AppTheme.type.heading)
-                            QuietText(
-                                if (settings?.latitude == null) "Set your location to see them."
-                                else listOfNotNull(settings.locationName, CALCULATION_METHODS[settings.calculationMethod]).joinToString("\n"),
-                            )
-                        }
-                        TextButton({ editingTimes = true }) { Text(if (settings?.latitude == null) "Set" else "Change") }
+            Column(Modifier.padding(top = 12.dp, bottom = Space.group), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val settings = session?.user?.settings
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Prayer times", style = AppTheme.type.section)
+                        QuietText(
+                            if (settings?.latitude == null) "Set your location to see them."
+                            else listOfNotNull(settings.locationName, CALCULATION_METHODS[settings.calculationMethod]).joinToString("\n"),
+                        )
                     }
-                    if (day != null) {
-                        val rows = Prayer.entries.chunked(if (isLargeText()) 1 else 5)
-                        rows.forEach { row ->
-                            Row {
-                                row.forEach { prayer ->
-                                    Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                                        QuietText(prayer.habit)
-                                        // Without AM or PM: each prayer has its own part of the day, and five fit side by side.
-                                        Text(day.time(prayer.timing)?.let(::formatTime)?.dropLast(3) ?: "–", style = AppTheme.type.label)
-                                    }
+                    TextButton({ editingTimes = true }) { Text(if (settings?.latitude == null) "Set" else "Change") }
+                }
+                if (day != null) {
+                    val rows = Prayer.entries.chunked(if (isLargeText()) 1 else 5)
+                    rows.forEach { row ->
+                        Row {
+                            row.forEach { prayer ->
+                                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                                    if (row.size > 1) SmallWindow(prayer, PrayerStatus.INDIVIDUAL, 44.dp, Modifier.padding(bottom = 6.dp))
+                                    QuietText(prayer.habit)
+                                    // Without AM or PM: each prayer has its own part of the day, and five fit side by side.
+                                    Text(day.time(prayer.timing)?.let(::formatTime)?.dropLast(3) ?: "–", style = AppTheme.type.label)
                                 }
                             }
                         }
@@ -144,8 +145,8 @@ private fun NowMarker(minute: Int) = Row(
     Modifier.fillMaxWidth().padding(bottom = 16.dp).semantics(mergeDescendants = true) {},
     Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 ) {
-    Text("Now ${formatTime(minute)}", style = AppTheme.type.caption, color = AppTheme.colors.goldText)
-    Box(Modifier.weight(1f).height(2.dp).background(AppTheme.colors.gold))
+    Text("Now ${formatTime(minute)}", style = AppTheme.type.caption, color = AppTheme.colors.accent)
+    Box(Modifier.weight(1f).height(2.dp).background(AppTheme.colors.accent))
 }
 
 @Composable
@@ -159,13 +160,13 @@ private fun SlotLine(slot: Slot, live: Boolean, minute: Int, last: Boolean) {
         Column(Modifier.width(16.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier.padding(top = 5.dp).size(if (prayer || live) 14.dp else 10.dp).clip(CircleShape)
-                    .background(if (live || prayer) colors.gold else colors.background)
-                    .border(2.dp, if (live || prayer) colors.gold else colors.quietText.copy(alpha = 0.5f), CircleShape),
+                    .background(if (live || prayer) colors.accent else colors.background)
+                    .border(2.dp, if (live || prayer) colors.accent else colors.quietText.copy(alpha = 0.5f), CircleShape),
             )
             if (!last) Box(Modifier.width(2.dp).weight(1f).background(colors.line))
         }
         Column(Modifier.weight(1f).padding(bottom = 22.dp)) {
-            if (live) Text("Now, ${formatTime(minute)}", style = AppTheme.type.caption, color = colors.goldText)
+            if (live) Text("Now, ${formatTime(minute)}", style = AppTheme.type.caption, color = colors.accent)
             Text(slot.title, style = if (live || prayer) AppTheme.type.heading else AppTheme.type.body)
             QuietText(slot.time)
             if (slot.detail.isNotBlank()) Text(slot.detail, Modifier.padding(top = 2.dp))

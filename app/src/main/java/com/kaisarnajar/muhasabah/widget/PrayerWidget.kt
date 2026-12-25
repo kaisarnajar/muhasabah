@@ -1,8 +1,16 @@
 package com.kaisarnajar.muhasabah.widget
 
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -34,7 +42,6 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.kaisarnajar.muhasabah.MainActivity
 import com.kaisarnajar.muhasabah.MuhasabahApp
-import com.kaisarnajar.muhasabah.R
 import com.kaisarnajar.muhasabah.domain.NextPrayer
 import com.kaisarnajar.muhasabah.domain.Prayer
 import com.kaisarnajar.muhasabah.domain.PrayerSchedule
@@ -42,6 +49,7 @@ import com.kaisarnajar.muhasabah.domain.PrayerStatus
 import com.kaisarnajar.muhasabah.domain.formatTime
 import com.kaisarnajar.muhasabah.domain.prayerStatus
 import com.kaisarnajar.muhasabah.domain.toDayTimes
+import com.kaisarnajar.muhasabah.ui.components.WindowShapes
 import com.kaisarnajar.muhasabah.ui.theme.DarkColors
 import com.kaisarnajar.muhasabah.ui.theme.LightColors
 import kotlinx.coroutines.flow.first
@@ -93,23 +101,30 @@ class PrayerWidget : GlanceAppWidget() {
             if (data.prayers != null) {
                 Spacer(GlanceModifier.height(10.dp))
                 Row(GlanceModifier.fillMaxWidth().semantics { contentDescription = "$done of 5 prayers today" }) {
-                    data.prayers.forEach { status ->
-                        Image(
-                            ImageProvider(
-                                when (status) {
-                                    PrayerStatus.NONE -> R.drawable.widget_arch_none
-                                    PrayerStatus.INDIVIDUAL -> R.drawable.widget_arch_individual
-                                    PrayerStatus.JAMAAT -> R.drawable.widget_arch_jamaat
-                                },
-                            ),
-                            null, GlanceModifier.size(18.dp, 24.dp),
-                        )
-                        Spacer(GlanceModifier.width(6.dp))
+                    data.prayers.forEachIndexed { i, status ->
+                        if (i > 0) Spacer(GlanceModifier.width(5.dp))
+                        Image(ImageProvider(windowPicture(Prayer.entries[i], status)), null, GlanceModifier.size(20.dp, 30.dp))
                     }
                 }
             }
         }
     }
+}
+
+private const val PICTURE_WIDTH = 80
+private const val PICTURE_HEIGHT = 120
+
+/** The window of the app itself, as a picture: a widget can't draw. */
+private fun windowPicture(prayer: Prayer, status: PrayerStatus): Bitmap {
+    val image = ImageBitmap(PICTURE_WIDTH, PICTURE_HEIGHT)
+    val size = Size(PICTURE_WIDTH.toFloat(), PICTURE_HEIGHT.toFloat())
+    val shapes = WindowShapes(100 * size.height / size.width)
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), size) {
+        with(shapes) {
+            draw(prayer, if (status == PrayerStatus.NONE) 1f else 0f, if (status == PrayerStatus.JAMAAT) 1f else 0f, LightColors)
+        }
+    }
+    return image.asAndroidBitmap()
 }
 
 class PrayerWidgetReceiver : GlanceAppWidgetReceiver() {

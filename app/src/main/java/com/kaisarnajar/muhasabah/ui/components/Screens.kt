@@ -1,8 +1,10 @@
 package com.kaisarnajar.muhasabah.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -16,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
@@ -28,16 +31,26 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.Loaded
+import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.savedLabel
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
-import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.Space
+
+/** The head of a screen: a piece of the wall, with the title and what narrows the page. */
+@Composable
+fun Band(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val colors = AppTheme.colors
+    Column(
+        modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(colors.wall, colors.wallDeep))).statusBarsPadding().padding(bottom = 10.dp),
+        content = content,
+    )
+}
 
 @Composable
 fun TopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
@@ -54,8 +67,8 @@ fun TopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable Row
 @Composable
 fun AddButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     FloatingActionButton(
-        onClick, modifier, shape = Radius.panel,
-        containerColor = AppTheme.colors.gold, contentColor = AppTheme.colors.onGold,
+        onClick, modifier, shape = CircleShape,
+        containerColor = AppTheme.colors.accent, contentColor = AppTheme.colors.onAccent,
     ) { Icon(Icons.Rounded.Add, label) }
 }
 
@@ -78,13 +91,15 @@ fun <T> Page(
 ) {
     val clock = LocalContainer.current.clock
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
-            TopBar(title, onBack, actions)
-            top()
+        Column(Modifier.fillMaxSize().imePadding()) {
+            Band {
+                TopBar(title, onBack, actions)
+                top()
+            }
             PullToRefreshBox(loaded.refreshing && loaded.value != null, onRefresh, Modifier.fillMaxSize()) {
                 LazyColumn(
                     Modifier.fillMaxSize(), listState,
-                    contentPadding = PaddingValues(start = Space.margin, end = Space.margin, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = Space.margin, end = Space.margin, top = 8.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(spacing),
                 ) {
                     val value = loaded.value

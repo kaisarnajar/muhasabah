@@ -32,7 +32,6 @@ import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.asMoney
 import com.kaisarnajar.muhasabah.ui.components.Field
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
-import com.kaisarnajar.muhasabah.ui.components.Line
 import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
@@ -56,7 +55,7 @@ import java.math.BigDecimal
 
 @Composable
 private fun balanceColor(amount: BigDecimal) = when (amount.signum()) {
-    1 -> AppTheme.colors.positive
+    1 -> AppTheme.colors.accent
     -1 -> AppTheme.colors.negative
     else -> AppTheme.colors.quietText
 }
@@ -84,17 +83,16 @@ fun LedgerList(chips: @Composable () -> Unit) {
                 Row(Modifier.padding(vertical = 20.dp)) {
                     val owed = people.filter { it.netBalance.signum() > 0 }.sumOf { it.netBalance }
                     val owe = people.filter { it.netBalance.signum() < 0 }.sumOf { it.netBalance }.abs()
-                    listOf(Triple("Owed to you", owed, AppTheme.colors.positive), Triple("You owe", owe, AppTheme.colors.negative)).forEach { (label, amount, color) ->
+                    listOf(Triple("Owed to you", owed, AppTheme.colors.accent), Triple("You owe", owe, AppTheme.colors.negative)).forEach { (label, amount, color) ->
                         Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                             QuietText(label)
-                            Text(amount.asMoney(), color = color, style = AppTheme.type.title)
+                            Text(amount.asMoney(), color = color, style = AppTheme.type.figure)
                         }
                     }
                 }
             }
         }
         items(people, { it.id }) { person ->
-            Line()
             ItemRow(person.name, details = balanceLabel(person.netBalance), onClick = { navigator.open(PersonRoute(person.id)) }) {
                 Text(person.netBalance.abs().asMoney(), color = balanceColor(person.netBalance), style = AppTheme.type.amount)
             }
@@ -136,7 +134,6 @@ fun PersonScreen(id: Int) {
         items(person.records, { it.id }) { record ->
             val theyOwe = record.type == "CREDIT"
             val paid = record.status == "PAID"
-            Line()
             ItemRow(
                 record.notes ?: if (theyOwe) "They owe you" else "You owe them",
                 details = listOfNotNull(
@@ -147,7 +144,7 @@ fun PersonScreen(id: Int) {
             ) {
                 Text(
                     (if (theyOwe) "+" else "−") + record.amount.asMoney(), style = AppTheme.type.amount,
-                    color = if (paid) AppTheme.colors.quietText else if (theyOwe) AppTheme.colors.positive else AppTheme.colors.negative,
+                    color = if (paid) AppTheme.colors.quietText else if (theyOwe) AppTheme.colors.accent else AppTheme.colors.negative,
                 )
                 MoreMenu(
                     record.amount.asMoney(),
