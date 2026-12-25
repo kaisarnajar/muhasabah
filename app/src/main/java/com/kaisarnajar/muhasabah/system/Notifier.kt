@@ -28,7 +28,7 @@ class Notifier(private val context: Context) {
 
     fun focusDone(minutes: Int, sound: Boolean) = show(
         2, if (sound) FOCUS else FOCUS_SILENT, if (sound) "Focus timer" else "Focus timer, silent",
-        "Focus session complete", "$minutes minutes well spent. Take a short break.", sound,
+        "Focus session complete", "${if (minutes == 1) "1 minute" else "$minutes minutes"} well spent. Take a short break.", sound,
     )
 
     fun clear() = manager.cancelAll()

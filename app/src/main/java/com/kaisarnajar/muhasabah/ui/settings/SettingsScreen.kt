@@ -116,7 +116,7 @@ fun SettingsScreen() {
                 }
             }
             if (device.reminders.isNotEmpty() && !exact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                ItemRow("Reminders may come some minutes late", details = "Allow exact alarms to get them on time.", maxLines = 3) {
+                ItemRow("Reminders may come late", details = "Android may hold them back for up to an hour. Allow exact alarms to get them on time.", maxLines = 3) {
                     TextButton({
                         runCatching { activity?.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, "package:${BuildConfig.APPLICATION_ID}".toUri())) }
                     }) { Text("Allow") }

@@ -10,7 +10,7 @@ import androidx.core.content.getSystemService
 
 enum class Alarm { PRAYER, FOCUS }
 
-/** Wakes the app at a moment. Without the exact alarm permission Android may be some minutes late. */
+/** Wakes the app at a moment. Without the exact alarm permission Android may be up to an hour late. */
 class Alarms(private val context: Context) {
     private val manager = context.getSystemService<AlarmManager>()
 
