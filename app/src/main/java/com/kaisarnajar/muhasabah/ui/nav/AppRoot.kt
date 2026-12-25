@@ -55,24 +55,21 @@ import com.kaisarnajar.muhasabah.ui.LocalSnackbar
 import com.kaisarnajar.muhasabah.ui.auth.LoginScreen
 import com.kaisarnajar.muhasabah.ui.deen.CheckInScreen
 import com.kaisarnajar.muhasabah.ui.home.HomeScreen
+import com.kaisarnajar.muhasabah.ui.money.MoneyScreen
+import com.kaisarnajar.muhasabah.ui.money.PersonScreen
+import com.kaisarnajar.muhasabah.ui.tasks.TasksScreen
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Radius
-import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
-@Serializable data object HomeRoute
-@Serializable data class DeenRoute(val date: String? = null)
-@Serializable data object TasksRoute
-@Serializable data object MoneyRoute
-@Serializable data object MoreRoute
 
 private class Tab(val route: Any, val label: String, val icon: ImageVector, val selectedIcon: ImageVector)
 
 private val tabs = listOf(
     Tab(HomeRoute, "Home", Icons.Outlined.Home, Icons.Rounded.Home),
     Tab(DeenRoute(), "Deen", Icons.Outlined.Mosque, Icons.Rounded.Mosque),
-    Tab(TasksRoute, "Tasks", Icons.Outlined.CheckCircle, Icons.Rounded.CheckCircle),
-    Tab(MoneyRoute, "Money", Icons.Outlined.AccountBalanceWallet, Icons.Rounded.AccountBalanceWallet),
+    Tab(TasksRoute(), "Tasks", Icons.Outlined.CheckCircle, Icons.Rounded.CheckCircle),
+    Tab(MoneyRoute(), "Money", Icons.Outlined.AccountBalanceWallet, Icons.Rounded.AccountBalanceWallet),
     Tab(MoreRoute, "More", Icons.Rounded.Menu, Icons.Rounded.Menu),
 )
 
@@ -100,9 +97,10 @@ private fun SignedIn() {
     val nav = rememberNavController()
     val snackbar = remember { SnackbarHostState() }
     val entry by nav.currentBackStackEntryAsState()
+    val navigator = remember(nav) { Navigator({ nav.navigate(it) { launchSingleTop = true } }, { nav.popBackStack() }) }
     val colors = AppTheme.colors
     val calm = AppTheme.reducedMotion
-    CompositionLocalProvider(LocalSnackbar provides snackbar) {
+    CompositionLocalProvider(LocalSnackbar provides snackbar, LocalNavigator provides navigator) {
         Scaffold(
             containerColor = colors.background,
             contentWindowInsets = WindowInsets(0),
@@ -128,8 +126,9 @@ private fun SignedIn() {
                     )
                 }
                 composable<DeenRoute> { CheckInScreen(it.toRoute<DeenRoute>().date?.let(LocalDate::parse)) }
-                composable<TasksRoute> { ComingScreen("Tasks") }
-                composable<MoneyRoute> { ComingScreen("Money") }
+                composable<TasksRoute> { TasksScreen(it.toRoute<TasksRoute>().view) }
+                composable<MoneyRoute> { MoneyScreen(it.toRoute<MoneyRoute>().ledger) }
+                composable<PersonRoute> { PersonScreen(it.toRoute<PersonRoute>().id) }
                 composable<MoreRoute> { ComingScreen("More", showSignOut = true) }
             }
         }
