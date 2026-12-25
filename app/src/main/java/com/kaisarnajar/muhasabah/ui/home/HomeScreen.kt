@@ -99,6 +99,7 @@ fun HomeScreen(
                 else -> LoadingBlocks()
             }
         }
+        if (state.home != null) QuickAdd(Modifier.align(Alignment.BottomEnd).padding(20.dp))
         if (!overSky) Box(Modifier.fillMaxWidth().background(AppTheme.colors.background).statusBarsPadding())
     }
 }
@@ -183,7 +184,7 @@ private fun HomeContent(
 ) {
     val savedAt = state.savedAt
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = Space.margin).padding(bottom = Space.group),
+        Modifier.fillMaxWidth().padding(horizontal = Space.margin).padding(bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(Space.group),
     ) {
         if (state.error != null && savedAt != null) {
