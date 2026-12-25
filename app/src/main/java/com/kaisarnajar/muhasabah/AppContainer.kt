@@ -16,6 +16,7 @@ import com.kaisarnajar.muhasabah.domain.AppClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 
@@ -46,8 +47,12 @@ class AppContainer(context: Context) {
     val session: SessionRepository = SessionRepository(api, sessionStore, clock, clearAccountData = { database.cache().clear() })
     val home = HomeRepository(api, resources, clock)
 
+    /** False until it is known whether someone is signed in. */
+    val ready = MutableStateFlow(false)
+
     suspend fun start() {
         sessionStore.load(clock.now())
+        ready.value = true
         scope.launch { session.renewIfNeeded() }
     }
 }
