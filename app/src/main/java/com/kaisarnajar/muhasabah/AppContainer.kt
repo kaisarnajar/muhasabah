@@ -3,6 +3,7 @@ package com.kaisarnajar.muhasabah
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
+import com.kaisarnajar.muhasabah.data.DeviceStore
 import com.kaisarnajar.muhasabah.data.KeystoreTokenCipher
 import com.kaisarnajar.muhasabah.data.MuhasabahApi
 import com.kaisarnajar.muhasabah.data.SessionStore
@@ -16,14 +17,27 @@ import com.kaisarnajar.muhasabah.data.repo.Lists
 import com.kaisarnajar.muhasabah.data.repo.Resources
 import com.kaisarnajar.muhasabah.data.repo.SessionRepository
 import com.kaisarnajar.muhasabah.domain.AppClock
+import com.kaisarnajar.muhasabah.system.Alarm
+import com.kaisarnajar.muhasabah.system.Alarms
+import com.kaisarnajar.muhasabah.system.AndroidFocusEffects
+import com.kaisarnajar.muhasabah.system.FocusTimer
+import com.kaisarnajar.muhasabah.system.Notifier
+import com.kaisarnajar.muhasabah.system.Reminders
+import com.kaisarnajar.muhasabah.ui.lock.AppLock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 
 private val Context.sessionDataStore by preferencesDataStore(name = "session")
+private val Context.deviceDataStore by preferencesDataStore(name = "device")
 
 /** The app's dependencies, made once. */
 class AppContainer(context: Context) {
@@ -47,7 +61,7 @@ class AppContainer(context: Context) {
             CachedResource(key, serializer, database.cache(), sessionStore.session, clock::now, fetch)
     }
 
-    val session: SessionRepository = SessionRepository(api, sessionStore, clock, clearAccountData = { database.cache().clear() })
+    val session: SessionRepository = SessionRepository(api, sessionStore, clock, clearAccountData = ::clearAccountData)
     val home = HomeRepository(api, resources, clock)
     // Home shows a part of every list, so it follows each change.
     val lists = Lists(api, resources, clock) { scope.launch { home.dashboard.refresh() } }
@@ -59,6 +73,13 @@ class AppContainer(context: Context) {
     }
     val content = StaticContent(context.assets)
 
+    val device = DeviceStore(context.deviceDataStore)
+    val notifier = Notifier(context)
+    val alarms = Alarms(context)
+    val reminders = Reminders(context, device, home, clock, alarms, notifier)
+    val focus = FocusTimer(device, lists, AndroidFocusEffects(context, alarms, notifier))
+    val lock = AppLock()
+
     /** False until it is known whether someone is signed in. */
     val ready = MutableStateFlow(false)
 
@@ -66,5 +87,28 @@ class AppContainer(context: Context) {
         sessionStore.load(clock.now())
         ready.value = true
         scope.launch { session.renewIfNeeded() }
+        // The widget and the next alarm follow whatever the app learns.
+        scope.launch {
+            combine(home.dashboard.data.map { it?.value?.spiritual }, home.prayerTimes.data, session.session) { day, times, session ->
+                Triple(day, times?.value, session?.user?.id)
+            }.distinctUntilChanged().collectLatest {
+                delay(500)
+                reminders.updateWidget()
+                if (it.third != null) reminders.schedule()
+            }
+        }
+    }
+
+    fun scheduleReminders() {
+        scope.launch { reminders.schedule() }
+    }
+
+    private suspend fun clearAccountData() {
+        database.cache().clear()
+        device.clear()
+        Alarm.entries.forEach(alarms::cancel)
+        notifier.clear()
+        reminders.updateWidget()
+        reminders.schedule()
     }
 }
