@@ -3,6 +3,7 @@ package com.kaisarnajar.muhasabah.ui.home
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,6 +74,12 @@ import com.kaisarnajar.muhasabah.ui.components.ProgressLine
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SectionTitle
 import com.kaisarnajar.muhasabah.ui.components.label
+import com.kaisarnajar.muhasabah.ui.nav.GoalsRoute
+import com.kaisarnajar.muhasabah.ui.nav.LocalNavigator
+import com.kaisarnajar.muhasabah.ui.nav.MoneyRoute
+import com.kaisarnajar.muhasabah.ui.nav.RecoveryRoute
+import com.kaisarnajar.muhasabah.ui.nav.TasksRoute
+import com.kaisarnajar.muhasabah.ui.nav.TimetableRoute
 import com.kaisarnajar.muhasabah.ui.relative
 import com.kaisarnajar.muhasabah.ui.short
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
@@ -150,7 +157,8 @@ fun PrayerSection(
 fun NowSection(timetable: Timetable, day: DayTimes?, minute: Int) {
     val (now, next) = planDay(timetable, day).nowAndNext(minute)
     if (now == null && next == null) return
-    Panel {
+    val navigator = LocalNavigator.current
+    Panel(onClick = { navigator.open(TimetableRoute) }) {
         Column(Modifier.fillMaxWidth()) {
             if (now != null) SlotRow("Now", now, live = true, last = next == null)
             if (next != null) SlotRow("Next", next, live = false, last = true)
@@ -183,7 +191,8 @@ fun TaskSection(tasks: List<Task>, onToggle: (Int, Boolean) -> Unit) {
     Column {
         val left = tasks.count { !it.isCompleted }
         SectionTitle("Today's tasks") {
-            if (tasks.isNotEmpty()) QuietText(if (left == 0) "All done" else "$left left")
+            val navigator = LocalNavigator.current
+            TextButton({ navigator.open(TasksRoute()) }) { Text(if (tasks.isEmpty()) "All tasks" else if (left == 0) "All done" else "$left left") }
         }
         if (tasks.isEmpty()) QuietText("Nothing planned for today.")
         tasks.forEachIndexed { i, task ->
@@ -196,7 +205,8 @@ fun TaskSection(tasks: List<Task>, onToggle: (Int, Boolean) -> Unit) {
 @Composable
 fun MoneySection(spending: Spending, ledger: Ledger) {
     val colors = AppTheme.colors
-    Panel {
+    val navigator = LocalNavigator.current
+    Panel(onClick = { navigator.open(MoneyRoute()) }) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.semantics(mergeDescendants = true) {}) {
                 QuietText("Spent this month")
@@ -225,9 +235,13 @@ private fun RowScope.Amount(label: String, amount: String, color: androidx.compo
 
 @Composable
 fun GoalAndRecovery(goal: Goal?, recovery: Recovery, today: LocalDate) {
+    val navigator = LocalNavigator.current
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
         if (goal != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                Modifier.clip(Radius.control).clickable(role = Role.Button, onClickLabel = "Open goals") { navigator.open(GoalsRoute) },
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 SectionTitle("Top goal") { QuietText("${goal.progress}%") }
                 Text(goal.title)
                 ProgressLine(goal.progress / 100f)
@@ -235,7 +249,8 @@ fun GoalAndRecovery(goal: Goal?, recovery: Recovery, today: LocalDate) {
             }
         }
         Row(
-            Modifier.fillMaxWidth().clip(Radius.panel).background(AppTheme.colors.positiveSoft).padding(20.dp)
+            Modifier.fillMaxWidth().clip(Radius.panel).background(AppTheme.colors.positiveSoft)
+                .clickable(role = Role.Button, onClickLabel = "Open recovery") { navigator.open(RecoveryRoute) }.padding(20.dp)
                 .semantics(mergeDescendants = true) {},
             horizontalArrangement = Arrangement.spacedBy(20.dp),
             verticalAlignment = Alignment.CenterVertically,
