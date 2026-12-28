@@ -166,7 +166,7 @@ private fun SignedIn() {
 
 private fun NavDestination?.shows(tab: Tab) = this?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
 
-private const val MAX_TAB_SCALE = 1.4f
+private const val MAX_TAB_SCALE = 1.25f
 
 /** The five places as words in a dark strip that floats above the page. */
 @Composable

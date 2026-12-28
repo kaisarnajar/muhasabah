@@ -56,7 +56,7 @@ import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.halfDone
 
-private val GAP = 6.dp
+private val GAP = 5.dp
 
 val PrayerStatus.label: String
     get() = when (this) {
@@ -83,7 +83,7 @@ fun PrayerTiles(
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         BoxWithConstraints {
             // On a narrow screen or at a large text size the names need more room than there is, so the row scrolls.
-            val room = with(LocalDensity.current) { (GAP + 4.dp).roundToPx() }
+            val room = with(LocalDensity.current) { (GAP + 2.dp).roundToPx() }
             val scrolls = (name + room) * prayers.size > constraints.maxWidth
             val column = name + room * 2
             LaunchedEffect(chosen, scrolls, scroll.maxValue) {

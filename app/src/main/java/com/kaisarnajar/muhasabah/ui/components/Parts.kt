@@ -62,9 +62,17 @@ import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.Space
 import com.kaisarnajar.muhasabah.ui.theme.halfDone
+import com.kaisarnajar.muhasabah.ui.theme.isLargeText
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable (() -> Unit)? = null) {
+    if (trailing != null && isLargeText()) {
+        Column(modifier.fillMaxWidth()) {
+            Text(text, Modifier.semantics { heading() }, style = AppTheme.type.section)
+            trailing()
+        }
+        return
+    }
     Row(modifier.fillMaxWidth().heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, Modifier.weight(1f).semantics { heading() }, style = AppTheme.type.section)
         trailing?.invoke()
