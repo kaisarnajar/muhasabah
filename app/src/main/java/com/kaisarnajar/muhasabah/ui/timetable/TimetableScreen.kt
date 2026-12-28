@@ -41,7 +41,6 @@ import com.kaisarnajar.muhasabah.domain.APP_ZONE
 import com.kaisarnajar.muhasabah.domain.CALCULATION_METHODS
 import com.kaisarnajar.muhasabah.domain.GYM_TIMES
 import com.kaisarnajar.muhasabah.domain.Prayer
-import com.kaisarnajar.muhasabah.domain.PrayerStatus
 import com.kaisarnajar.muhasabah.domain.Slot
 import com.kaisarnajar.muhasabah.domain.SlotKind
 import com.kaisarnajar.muhasabah.domain.formatTime
@@ -53,7 +52,6 @@ import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.components.Field
 import com.kaisarnajar.muhasabah.ui.components.Page
 import com.kaisarnajar.muhasabah.ui.components.QuietText
-import com.kaisarnajar.muhasabah.ui.components.SmallWindow
 import com.kaisarnajar.muhasabah.ui.forms.ChoiceField
 import com.kaisarnajar.muhasabah.ui.forms.Editor
 import com.kaisarnajar.muhasabah.ui.forms.Sentences
@@ -110,7 +108,6 @@ fun TimetableScreen() {
                         Row {
                             row.forEach { prayer ->
                                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                                    if (row.size > 1) SmallWindow(prayer, PrayerStatus.INDIVIDUAL, 44.dp, Modifier.padding(bottom = 6.dp))
                                     QuietText(prayer.habit)
                                     // Without AM or PM: each prayer has its own part of the day, and five fit side by side.
                                     Text(day.time(prayer.timing)?.let(::formatTime)?.dropLast(3) ?: "–", style = AppTheme.type.label)

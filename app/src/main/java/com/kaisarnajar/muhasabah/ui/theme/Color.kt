@@ -28,11 +28,6 @@ data class AppColors(
     val lime: Color,
     val onLime: Color,
     val soil: Color,
-    val frame: Color,
-    val shutter: Color,
-    val lattice: Color,
-    /** The frame of a prayer with jama'at. */
-    val gold: Color,
 )
 
 val LightColors = AppColors(
@@ -56,10 +51,6 @@ val LightColors = AppColors(
     lime = Color(0xFFB5EC8D),
     onLime = Color(0xFF12372A),
     soil = Color(0xFF0C2A1F),
-    frame = Color(0xFF1A4C3A),
-    shutter = Color(0xFFBFE0B5),
-    lattice = Color(0xFFA3C0A4),
-    gold = Color(0xFFB5EC8D),
 )
 
 val DarkColors = AppColors(
@@ -83,11 +74,10 @@ val DarkColors = AppColors(
     lime = Color(0xFFB5EC8D),
     onLime = Color(0xFF12372A),
     soil = Color(0xFF081A12),
-    frame = Color(0xFF1A4C3A),
-    shutter = Color(0xFF2F6141),
-    lattice = Color(0xFF41664F),
-    gold = Color(0xFFB5EC8D),
 )
+
+/** [AppColors.soft] as a small mark straight on the page, where it has to stand out by itself. */
+val AppColors.halfDone: Color get() = if (isDark) Color(0xFF4F9A64) else Color(0xFF86C288)
 
 /** The tree, which is the same in light and dark. */
 object TreeColors {

@@ -43,9 +43,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -63,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.Space
+import com.kaisarnajar.muhasabah.ui.theme.halfDone
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable (() -> Unit)? = null) {
@@ -114,16 +113,20 @@ fun PrimaryButton(
 fun QuietButton(text: String, onClick: () -> Unit) =
     TextButton(onClick, colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current)) { Text(text) }
 
-/** A thin bar that moves to its new value. */
+/** A thin bar that moves to its new value. With a [part], only that much is full and the rest of it soft. */
 @Composable
-fun ProgressLine(progress: Float, modifier: Modifier = Modifier, brush: Brush? = null, height: Dp = 6.dp) {
+fun ProgressLine(progress: Float, modifier: Modifier = Modifier, part: Float = progress, height: Dp = 6.dp) {
     val shown by animateFloatAsState(progress.coerceIn(0f, 1f), if (AppTheme.reducedMotion) snap() else tween(500), label = "progress")
     val track = AppTheme.colors.sunken
-    val fill = brush ?: SolidColor(AppTheme.colors.accent)
+    val full = AppTheme.colors.accent
+    val rest = AppTheme.colors.halfDone
+    val split = if (progress > 0f) (part / progress).coerceIn(0f, 1f) else 1f
     Canvas(modifier.fillMaxWidth().height(height)) {
         val radius = CornerRadius(size.height / 2)
         drawRoundRect(track, cornerRadius = radius)
-        if (shown > 0f) drawRoundRect(fill, size = Size(maxOf(size.width * shown, size.height), size.height), cornerRadius = radius)
+        val width = maxOf(size.width * shown, size.height)
+        if (shown > 0f && split < 1f) drawRoundRect(rest, size = Size(width, size.height), cornerRadius = radius)
+        if (shown > 0f && split > 0f) drawRoundRect(full, size = Size(maxOf(width * split, size.height), size.height), cornerRadius = radius)
     }
 }
 

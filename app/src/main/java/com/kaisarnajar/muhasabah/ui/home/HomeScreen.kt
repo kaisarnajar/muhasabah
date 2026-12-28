@@ -51,7 +51,7 @@ import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.components.Band
 import com.kaisarnajar.muhasabah.ui.components.LoadingBlocks
 import com.kaisarnajar.muhasabah.ui.components.Message
-import com.kaisarnajar.muhasabah.ui.components.PrayerWindows
+import com.kaisarnajar.muhasabah.ui.components.PrayerTiles
 import com.kaisarnajar.muhasabah.ui.components.SavedNote
 import com.kaisarnajar.muhasabah.ui.countdown
 import com.kaisarnajar.muhasabah.ui.factoryOf
@@ -163,7 +163,7 @@ private fun Windows(
     openDay: (LocalDate) -> Unit,
 ) {
     val started = state.schedule?.latestStarted(now, today)
-    PrayerWindows(
+    PrayerTiles(
         home.spiritual, state.schedule?.day(today), first = started,
         onSelect = { id, status -> viewModel.setPrayer(today, id, status) },
         Modifier.padding(horizontal = 12.dp),

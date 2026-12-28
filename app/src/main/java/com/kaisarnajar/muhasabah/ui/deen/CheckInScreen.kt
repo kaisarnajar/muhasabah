@@ -54,15 +54,14 @@ import com.kaisarnajar.muhasabah.ui.Notices
 import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.components.Band
 import com.kaisarnajar.muhasabah.ui.components.CheckRow
-import com.kaisarnajar.muhasabah.ui.components.DayArch
 import com.kaisarnajar.muhasabah.ui.components.Field
 import com.kaisarnajar.muhasabah.ui.components.LoadingBlocks
 import com.kaisarnajar.muhasabah.ui.components.Message
-import com.kaisarnajar.muhasabah.ui.components.PrayerWindows
+import com.kaisarnajar.muhasabah.ui.components.PrayerTiles
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SavedNote
 import com.kaisarnajar.muhasabah.ui.components.SectionTitle
-import com.kaisarnajar.muhasabah.ui.components.dayLight
+import com.kaisarnajar.muhasabah.ui.components.Sprout
 import com.kaisarnajar.muhasabah.ui.factoryOf
 import com.kaisarnajar.muhasabah.ui.long
 import com.kaisarnajar.muhasabah.ui.nav.AzkaarRoute
@@ -117,7 +116,7 @@ fun CheckInScreen(
             }
             Week(state, today, viewModel::open)
             if (day != null) {
-                PrayerWindows(day, state.schedule?.day(state.date), first = null, viewModel::setPrayer, Modifier.padding(horizontal = 12.dp))
+                PrayerTiles(day, state.schedule?.day(state.date), first = null, viewModel::setPrayer, Modifier.padding(horizontal = Space.margin))
             }
         }
         Shortcuts()
@@ -160,7 +159,7 @@ private fun Shortcuts() {
     }
 }
 
-/** Seven small arches, each as full of light as the day had prayers. */
+/** Seven sprouts, each with a leaf for every prayer of that day. */
 @Composable
 private fun Week(state: CheckInState, today: LocalDate, open: (LocalDate) -> Unit) {
     val colors = AppTheme.colors
@@ -176,7 +175,7 @@ private fun Week(state: CheckInState, today: LocalDate, open: (LocalDate) -> Uni
                 Modifier
                     .weight(1f)
                     .clip(Radius.control)
-                    .background(colors.text.copy(alpha = if (selected) 0.14f else 0f))
+                    .background(if (selected) colors.sunken else colors.background)
                     .selectable(selected, role = Role.Tab) { open(date) }
                     .semantics(mergeDescendants = true) { contentDescription = "${date.long()}, $prayed of 5 prayers" }
                     .padding(vertical = 10.dp),
@@ -188,7 +187,7 @@ private fun Week(state: CheckInState, today: LocalDate, open: (LocalDate) -> Uni
                         date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH), maxLines = 1, softWrap = false,
                         style = AppTheme.type.caption,
                     )
-                    DayArch(dayLight(prayed), 22.dp)
+                    Sprout(prayed, of = Prayer.entries.size, size = 34.dp)
                     Text("${date.dayOfMonth}", style = AppTheme.type.label)
                 }
             }

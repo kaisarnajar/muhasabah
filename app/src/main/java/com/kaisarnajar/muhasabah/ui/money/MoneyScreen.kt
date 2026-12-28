@@ -187,7 +187,7 @@ private fun Breakdown(parts: List<CategoryShare>, selected: String?, onSelect: (
     val colors = AppTheme.colors
     var all by rememberSaveable { mutableStateOf(false) }
     val grow by animateFloatAsState(1f, if (AppTheme.reducedMotion) snap() else tween(600), label = "grow")
-    fun shade(index: Int) = PartColors.getOrElse(index) { colors.lattice }
+    fun shade(index: Int) = PartColors.getOrElse(index) { colors.soft }
     Column(Modifier.padding(top = Space.group)) {
         SectionTitle("Where it went") {
             if (selected != null) TextButton({ onSelect(null) }) { Text("Show all") }

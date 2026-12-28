@@ -43,7 +43,7 @@ class AppType {
     val display = carved(52, 58)
     val title = carved(30, 36)
     val section = carved(22, 28)
-    val window = carved(16, 20)
+    val tile = carved(15, 20)
 
     /** The one large number of a screen. Hanken's figures are all as wide, so a countdown never jumps. */
     val number = style(50, 58, 400, (-0.02).em)

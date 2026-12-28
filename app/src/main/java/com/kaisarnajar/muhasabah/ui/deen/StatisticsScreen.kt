@@ -30,7 +30,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -51,8 +50,9 @@ import com.kaisarnajar.muhasabah.domain.quranText
 import com.kaisarnajar.muhasabah.domain.status
 import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.OnVisible
-import com.kaisarnajar.muhasabah.ui.components.DayArch
+import com.kaisarnajar.muhasabah.ui.components.DayDots
 import com.kaisarnajar.muhasabah.ui.components.Filter
+import com.kaisarnajar.muhasabah.ui.components.GOAL_LEAVES
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
 import com.kaisarnajar.muhasabah.ui.components.Line
 import com.kaisarnajar.muhasabah.ui.components.Message
@@ -62,10 +62,8 @@ import com.kaisarnajar.muhasabah.ui.components.ProgressLine
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SectionTitle
 import com.kaisarnajar.muhasabah.ui.components.Sheet
-import com.kaisarnajar.muhasabah.ui.components.SmallWindow
-import com.kaisarnajar.muhasabah.ui.components.dayLight
+import com.kaisarnajar.muhasabah.ui.components.Sprout
 import com.kaisarnajar.muhasabah.ui.components.label
-import com.kaisarnajar.muhasabah.ui.components.sky
 import com.kaisarnajar.muhasabah.ui.forms.PickDate
 import com.kaisarnajar.muhasabah.ui.money.heading
 import com.kaisarnajar.muhasabah.ui.nav.DeenRoute
@@ -74,8 +72,10 @@ import com.kaisarnajar.muhasabah.ui.nav.RegisterRoute
 import com.kaisarnajar.muhasabah.ui.resourceViewModel
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Radius
+import com.kaisarnajar.muhasabah.ui.theme.halfDone
 import com.kaisarnajar.muhasabah.ui.theme.isLargeText
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 /** A list of days with a few words each, opened from a number. */
 private class Details(val title: String, val lines: List<Triple<LocalDate, String, PrayerStatus?>>)
@@ -112,7 +112,7 @@ fun StatisticsScreen() {
                     Text("${if (total == 0) 0 else prayed * 100 / total}%", style = AppTheme.type.number)
                     QuietText("$prayed of $total prayers, ${five.sumOf { it.jamaat }} with jama'at")
                 }
-                DayArch(if (total == 0) 0f else prayed / total.toFloat(), 64.dp)
+                Sprout(if (total == 0) 0 else (prayed * GOAL_LEAVES / total.toFloat()).roundToInt(), size = 88.dp)
             }
         }
         item("matrix") { Matrix(history, today) }
@@ -166,7 +166,7 @@ fun StatisticsScreen() {
             items(shown.lines) { (day, text, status) ->
                 ItemRow(day.heading(today), details = text, onClick = { details = null; navigator.open(DeenRoute(day.toString())) }) {
                     val prayer = Prayer.ofHabit(shown.title)
-                    if (status != null && prayer != null) SmallWindow(prayer, status, 26.dp)
+                    if (status != null && prayer != null) DayDots(listOf(status))
                 }
             }
         }
@@ -187,7 +187,7 @@ private fun PrayerLine(count: PrayerCount, onClick: () -> Unit) {
             }
             Text("${count.percent}%", style = AppTheme.type.amount)
         }
-        ProgressLine(count.completed / count.total.toFloat(), brush = Prayer.ofHabit(count.prayer)?.let { Brush.horizontalGradient(it.sky.marks(AppTheme.colors.isDark)) }, height = 10.dp)
+        ProgressLine(count.completed / count.total.toFloat(), part = count.jamaat / count.total.toFloat(), height = 10.dp)
     }
 }
 
@@ -219,10 +219,9 @@ private fun Matrix(history: List<SpiritualHistoryDay>, today: LocalDate) {
                 days.forEachIndexed { x, day ->
                     Prayer.entries.forEachIndexed { y, prayer ->
                         val at = Offset(x * step, y * row.toPx() + (row.toPx() - h) / 2)
-                        val sky = Brush.verticalGradient(prayer.sky.marks(colors.isDark), at.y, at.y + h)
                         when (byDate[day]?.status(prayer.habit) ?: PrayerStatus.NONE) {
-                            PrayerStatus.JAMAAT -> drawRoundRect(sky, at, Size(w, h), radius)
-                            PrayerStatus.INDIVIDUAL -> drawRoundRect(sky, at + Offset(0f, h * 0.45f), Size(w, h * 0.55f), radius)
+                            PrayerStatus.JAMAAT -> drawRoundRect(colors.accent, at, Size(w, h), radius)
+                            PrayerStatus.INDIVIDUAL -> drawRoundRect(colors.halfDone, at + Offset(0f, h * 0.45f), Size(w, h * 0.55f), radius)
                             PrayerStatus.NONE -> drawRoundRect(colors.line, at + Offset(0.5f, 0.5f), Size(w, h), radius, Stroke(1.dp.toPx()))
                         }
                     }
@@ -265,7 +264,7 @@ fun RegisterScreen() {
                     day.shortcomings?.takeIf { it.isNotBlank() }?.let { "Shortcomings: $it" },
                 ).joinToString("\n"),
                 onClick = { navigator.open(DeenRoute(day.date.toString())) },
-            ) { DayArch(dayLight(day.prayers), 24.dp) }
+            ) { DayDots(Prayer.entries.map { day.status(it.habit) }) }
         }
     }
     if (picking) PickDate(today.minusDays(1), today, { picking = false }) { picking = false; navigator.open(DeenRoute(it.toString())) }

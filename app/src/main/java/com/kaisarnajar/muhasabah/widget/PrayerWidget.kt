@@ -1,22 +1,12 @@
 package com.kaisarnajar.muhasabah.widget
 
 import android.content.Context
-import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.Image
-import androidx.glance.ImageProvider
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -26,6 +16,7 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -49,7 +40,7 @@ import com.kaisarnajar.muhasabah.domain.PrayerStatus
 import com.kaisarnajar.muhasabah.domain.formatTime
 import com.kaisarnajar.muhasabah.domain.prayerStatus
 import com.kaisarnajar.muhasabah.domain.toDayTimes
-import com.kaisarnajar.muhasabah.ui.components.WindowShapes
+import com.kaisarnajar.muhasabah.ui.theme.AppColors
 import com.kaisarnajar.muhasabah.ui.theme.DarkColors
 import com.kaisarnajar.muhasabah.ui.theme.LightColors
 import kotlinx.coroutines.flow.first
@@ -78,12 +69,11 @@ class PrayerWidget : GlanceAppWidget() {
 
     @Composable
     private fun Content(data: WidgetData) {
-        fun color(light: Color, dark: Color) = ColorProvider(day = light, night = dark)
-        val text = color(LightColors.text, DarkColors.text)
-        val quiet = color(LightColors.quietText, DarkColors.quietText)
+        val text = color { this.text }
+        val quiet = color { quietText }
         val done = data.prayers?.count { it != PrayerStatus.NONE }
         Column(
-            GlanceModifier.fillMaxSize().cornerRadius(24.dp).background(color(LightColors.surface, DarkColors.surface))
+            GlanceModifier.fillMaxSize().cornerRadius(24.dp).background(color { surface })
                 .clickable(actionStartActivity<MainActivity>()).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -103,7 +93,7 @@ class PrayerWidget : GlanceAppWidget() {
                 Row(GlanceModifier.fillMaxWidth().semantics { contentDescription = "$done of 5 prayers today" }) {
                     data.prayers.forEachIndexed { i, status ->
                         if (i > 0) Spacer(GlanceModifier.width(5.dp))
-                        Image(ImageProvider(windowPicture(Prayer.entries[i], status)), null, GlanceModifier.size(20.dp, 30.dp))
+                        Mark(Prayer.entries[i], status)
                     }
                 }
             }
@@ -111,21 +101,20 @@ class PrayerWidget : GlanceAppWidget() {
     }
 }
 
-private const val PICTURE_WIDTH = 80
-private const val PICTURE_HEIGHT = 120
-
-/** The window of the app itself, as a picture: a widget can't draw. */
-private fun windowPicture(prayer: Prayer, status: PrayerStatus): Bitmap {
-    val image = ImageBitmap(PICTURE_WIDTH, PICTURE_HEIGHT)
-    val size = Size(PICTURE_WIDTH.toFloat(), PICTURE_HEIGHT.toFloat())
-    val shapes = WindowShapes(100 * size.height / size.width)
-    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), size) {
-        with(shapes) {
-            draw(prayer, if (status == PrayerStatus.NONE) 1f else 0f, if (status == PrayerStatus.JAMAAT) 1f else 0f, LightColors)
-        }
+/** One prayer by its first letter: empty, soft when prayed alone, full with jama'at. */
+@Composable
+private fun Mark(prayer: Prayer, status: PrayerStatus) {
+    val (fill, text) = when (status) {
+        PrayerStatus.NONE -> color { sunken } to color { quietText }
+        PrayerStatus.INDIVIDUAL -> color { soft } to color { onSoft }
+        PrayerStatus.JAMAAT -> color { accent } to color { onAccent }
     }
-    return image.asAndroidBitmap()
+    Box(GlanceModifier.size(26.dp).cornerRadius(9.dp).background(fill), Alignment.Center) {
+        Text(prayer.habit.take(1), style = TextStyle(text, 13.sp, FontWeight.Bold))
+    }
 }
+
+private fun color(pick: AppColors.() -> Color) = ColorProvider(day = LightColors.pick(), night = DarkColors.pick())
 
 class PrayerWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = PrayerWidget()
