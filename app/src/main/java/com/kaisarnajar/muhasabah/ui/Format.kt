@@ -54,6 +54,9 @@ fun Duration.countdown(): String {
     else "${seconds / 60}m ${String.format(Locale.ENGLISH, "%02d", seconds % 60)}s"
 }
 
+/** "6h 57m", without the seconds, for a title. */
+fun Duration.brief(): String = listOfNotNull("${toHours()}h".takeIf { toHours() > 0 }, "${toMinutes() % 60}m").joinToString(" ")
+
 /** The countdown as TalkBack should say it. It leaves out the seconds, which would never stop changing. */
 fun Duration.spoken(): String {
     val hours = toHours()

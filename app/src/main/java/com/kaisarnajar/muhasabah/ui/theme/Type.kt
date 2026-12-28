@@ -41,6 +41,7 @@ private fun carved(size: Int, line: Int) = style(size, line, 400).copy(fontFamil
 @Immutable
 class AppType {
     val display = carved(52, 58)
+    val hero = carved(38, 43)
     val title = carved(30, 36)
     val section = carved(22, 28)
     val tile = carved(15, 20)
