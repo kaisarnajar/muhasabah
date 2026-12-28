@@ -4,18 +4,16 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
@@ -35,10 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -62,8 +57,10 @@ import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.Notices
 import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.components.Chips
+import com.kaisarnajar.muhasabah.ui.components.Deep
 import com.kaisarnajar.muhasabah.ui.components.Field
 import com.kaisarnajar.muhasabah.ui.components.Filter
+import com.kaisarnajar.muhasabah.ui.components.GoalTree
 import com.kaisarnajar.muhasabah.ui.components.GroupTitle
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
 import com.kaisarnajar.muhasabah.ui.components.MenuItem
@@ -71,6 +68,7 @@ import com.kaisarnajar.muhasabah.ui.components.MoreMenu
 import com.kaisarnajar.muhasabah.ui.components.Page
 import com.kaisarnajar.muhasabah.ui.components.PeriodChips
 import com.kaisarnajar.muhasabah.ui.components.PrimaryButton
+import com.kaisarnajar.muhasabah.ui.components.QuietButton
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SectionTitle
 import com.kaisarnajar.muhasabah.ui.components.SwitchRow
@@ -132,12 +130,12 @@ fun FocusScreen() {
                     focus.pausedLeft != null -> "Continue"
                     else -> "Start"
                 },
-                { scope.launch { if (focus.endsAt != null) timer.pause() else timer.start() } }, Modifier.widthIn(min = 200.dp),
+                { scope.launch { if (focus.endsAt != null) timer.pause() else timer.start() } }, Modifier.widthIn(min = 200.dp), onDeep = true,
             )
             if (focus.active) {
                 Row {
-                    TextButton({ finishing = true }) { Text("Finish early") }
-                    TextButton({ scope.launch { timer.reset() } }) { Text("Reset") }
+                    QuietButton("Finish early") { finishing = true }
+                    QuietButton("Reset") { scope.launch { timer.reset() } }
                 }
             }
         }
@@ -149,8 +147,13 @@ fun FocusScreen() {
     ) { sessions ->
         item("timer") {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Ring(focus, left, Modifier.widthIn(max = 280.dp).fillMaxWidth().padding(top = 8.dp))
-                buttons()
+                Deep(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))) {
+                    Column(Modifier.padding(horizontal = 20.dp, vertical = 24.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
+                        GrowingTree(focus, left, Modifier.widthIn(max = 260.dp))
+                        Clock(focus, left)
+                        buttons()
+                    }
+                }
                 if (!focus.active) {
                     Chips(
                         PRESETS + if (focus.minutes in PRESETS) 0 else focus.minutes, focus.minutes,
@@ -206,7 +209,8 @@ fun FocusScreen() {
     }
     if (full) {
         FullScreen({ full = false }) {
-            Ring(focus, left, Modifier.widthIn(max = 420.dp).fillMaxWidth())
+            GrowingTree(focus, left, Modifier.weight(1f, fill = false).widthIn(max = 420.dp))
+            Clock(focus, left)
             if (focus.label.isNotBlank()) Text(focus.label, style = AppTheme.type.heading)
             buttons()
         }
@@ -235,38 +239,28 @@ private fun LabelField(saved: String, onSave: (String) -> Unit) {
     Field(text, { text = it.take(500); onSave(text) }, "What are you working on? (optional)", keyboard = Sentences)
 }
 
-/** The session as a ring that empties as time passes. */
+/** The tree gains its leaves as the session passes. */
 @Composable
-private fun Ring(focus: FocusState, left: Duration, modifier: Modifier) {
-    val colors = AppTheme.colors
-    val share = left.toMillis() / focus.total.toFloat()
+private fun GrowingTree(focus: FocusState, left: Duration, modifier: Modifier) =
+    GoalTree(if (focus.active) 1 - left.toMillis() / focus.total.toFloat() else 0f, modifier)
+
+@Composable
+private fun Clock(focus: FocusState, left: Duration) {
     val status = when {
         focus.endsAt != null -> "left"
         focus.pausedLeft != null -> "paused"
         else -> "ready"
     }
-    Box(modifier.aspectRatio(1f).clearAndSetSemantics { contentDescription = "${left.spoken()}, $status" }, Alignment.Center) {
-        Canvas(Modifier.fillMaxSize().padding(10.dp)) {
-            val stroke = 12.dp.toPx()
-            val box = Size(size.width - stroke, size.height - stroke)
-            val at = Offset(stroke / 2, stroke / 2)
-            drawArc(colors.sunken, 0f, 360f, false, at, box, style = Stroke(stroke))
-            if (share > 0f) {
-                drawArc(
-                    colors.accent, -90f, 360f * share, false, at, box,
-                    alpha = if (focus.pausedLeft != null) 0.5f else 1f, style = Stroke(stroke, cap = StrokeCap.Round),
-                )
-            }
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(left.countdown(), style = AppTheme.type.number, maxLines = 1)
-            QuietText(status)
-        }
+    Column(
+        Modifier.clearAndSetSemantics { contentDescription = "${left.spoken()}, $status" }, horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(left.countdown(), style = AppTheme.type.number, maxLines = 1)
+        Text(status, style = AppTheme.type.label, color = AppTheme.colors.quietOnDeep)
     }
 }
 
 @Composable
-private fun FullScreen(onClose: () -> Unit, content: @Composable () -> Unit) {
+private fun FullScreen(onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val view = LocalView.current
         val window = (view.parent as? DialogWindowProvider)?.window
@@ -274,7 +268,7 @@ private fun FullScreen(onClose: () -> Unit, content: @Composable () -> Unit) {
             view.keepScreenOn = true
             window?.let { WindowCompat.getInsetsController(it, view).hide(WindowInsetsCompat.Type.systemBars()) }
         }
-        Box(Modifier.fillMaxSize().background(AppTheme.colors.background)) {
+        Deep(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.spacedBy(28.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) { content() }
             IconButton(onClose, Modifier.align(Alignment.TopEnd).padding(24.dp)) { Icon(Icons.Rounded.FullscreenExit, "Leave full screen") }
         }

@@ -30,7 +30,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -82,27 +84,35 @@ fun PrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     busy: Boolean = false,
+    /** Lime, for the deep green. */
+    onDeep: Boolean = false,
 ) {
     val colors = AppTheme.colors
+    val content = if (onDeep) colors.onLime else colors.onAccent
     Button(
         onClick = { if (!busy) onClick() },
         modifier = modifier.heightIn(min = 52.dp),
         enabled = enabled,
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = colors.accent,
-            contentColor = colors.onAccent,
+            containerColor = if (onDeep) colors.lime else colors.accent,
+            contentColor = content,
             disabledContainerColor = colors.sunken,
             disabledContentColor = colors.quietText,
         ),
     ) {
         if (busy) {
-            CircularProgressIndicator(Modifier.size(18.dp), color = colors.onAccent, strokeWidth = 2.dp)
+            CircularProgressIndicator(Modifier.size(18.dp), color = content, strokeWidth = 2.dp)
             Spacer(Modifier.width(10.dp))
         }
         Text(text, style = AppTheme.type.body.copy(fontWeight = AppTheme.type.label.fontWeight))
     }
 }
+
+/** A text button in the colour of the words around it, for the deep green. */
+@Composable
+fun QuietButton(text: String, onClick: () -> Unit) =
+    TextButton(onClick, colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current)) { Text(text) }
 
 /** A thin bar that moves to its new value. */
 @Composable

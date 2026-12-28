@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,9 +32,11 @@ import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,6 +93,13 @@ private fun Modifier.sprig() = drawBehind {
         }
     }
 }
+
+/** A part of the page in the deep green, with light words. */
+@Composable
+fun Deep(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) =
+    CompositionLocalProvider(LocalContentColor provides AppTheme.colors.onDeep) {
+        Box(modifier.background(AppTheme.colors.deep), content = content)
+    }
 
 /** For a screen that begins in the deep green: the clock and signs at the top stay light, also when it is scrolled. */
 @Composable

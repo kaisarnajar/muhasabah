@@ -9,26 +9,29 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
-import com.kaisarnajar.muhasabah.domain.Prayer
-import com.kaisarnajar.muhasabah.domain.PrayerStatus
+import com.kaisarnajar.muhasabah.ui.components.Deep
+import com.kaisarnajar.muhasabah.ui.components.GoalTree
 import com.kaisarnajar.muhasabah.ui.components.PrimaryButton
-import com.kaisarnajar.muhasabah.ui.components.SmallWindow
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -87,13 +90,17 @@ fun LockScreen(activity: FragmentActivity, onOpen: () -> Unit) {
     }
     LaunchedEffect(Unit) { ask() }
     Dialog({ activity.moveTaskToBack(true) }, DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Column(
-            Modifier.fillMaxSize().background(AppTheme.colors.background).padding(32.dp),
-            Arrangement.spacedBy(24.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
-        ) {
-            SmallWindow(Prayer.ISHA, PrayerStatus.NONE, 88.dp)
-            Text("Muhasabah is locked", style = AppTheme.type.title)
-            PrimaryButton("Unlock", ask)
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect { window?.let { WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightStatusBars = false } }
+        Deep(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.align(Alignment.Center).padding(32.dp),
+                Arrangement.spacedBy(24.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
+            ) {
+                GoalTree(0f, Modifier.weight(1f, fill = false).widthIn(max = 240.dp))
+                Text("Muhasabah is locked", style = AppTheme.type.title)
+                PrimaryButton("Unlock", ask, onDeep = true)
+            }
         }
     }
 }

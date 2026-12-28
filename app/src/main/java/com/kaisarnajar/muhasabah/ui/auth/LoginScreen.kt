@@ -2,15 +2,12 @@ package com.kaisarnajar.muhasabah.ui.auth
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
@@ -33,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -49,12 +45,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kaisarnajar.muhasabah.data.ApiResult
 import com.kaisarnajar.muhasabah.data.repo.SessionRepository
-import com.kaisarnajar.muhasabah.domain.Prayer
-import com.kaisarnajar.muhasabah.domain.PrayerStatus
-import com.kaisarnajar.muhasabah.ui.components.Band
+import com.kaisarnajar.muhasabah.ui.components.Deep
+import com.kaisarnajar.muhasabah.ui.components.DeepStatusBar
 import com.kaisarnajar.muhasabah.ui.components.Field
+import com.kaisarnajar.muhasabah.ui.components.GoalTree
 import com.kaisarnajar.muhasabah.ui.components.PrimaryButton
-import com.kaisarnajar.muhasabah.ui.components.WindowArt
+import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.factoryOf
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -97,21 +93,17 @@ fun LoginScreen(viewModel: LoginViewModel = viewModel(factory = factoryOf { Logi
         Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Band {
-            Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = 24.dp)) {
-                Text("Muhasabah", Modifier.semantics { heading() }, style = AppTheme.type.display)
-                Text("Take a quiet look at your day.")
-            }
-            Row(Modifier.padding(horizontal = 18.dp).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Prayer.entries.forEach { WindowArt(it, PrayerStatus.INDIVIDUAL, Modifier.weight(1f).aspectRatio(100 / 276f)) }
-            }
-            Spacer(Modifier.height(14.dp))
+        Deep(Modifier.fillMaxWidth()) {
+            GoalTree(0.64f, Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 16.dp).widthIn(max = 340.dp).fillMaxWidth(0.86f))
         }
         Column(
             Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 24.dp).padding(top = 28.dp, bottom = 24.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Sign in", Modifier.padding(bottom = 4.dp).semantics { heading() }, style = AppTheme.type.title)
+            Column(Modifier.padding(bottom = 8.dp)) {
+                Text("Muhasabah", Modifier.semantics { heading() }, style = AppTheme.type.display)
+                QuietText("Take account of your day.")
+            }
             Field(
                 email, { email = it }, "Email",
                 Modifier.semantics { contentType = ContentType.EmailAddress },
@@ -146,4 +138,5 @@ fun LoginScreen(viewModel: LoginViewModel = viewModel(factory = factoryOf { Logi
             )
         }
     }
+    DeepStatusBar()
 }
