@@ -26,7 +26,9 @@ class ContrastTest {
             check("$name accent on $place", c.accent, behind)
             check("$name negative on $place", c.negative, behind)
         }
-        listOf(c.wall, c.wallDeep).forEach { check("$name text on the wall", c.text, it) }
+        listOf("text" to c.onDeep, "quiet text" to c.quietOnDeep, "lime" to c.lime).forEach { (what, color) -> check("$name $what on deep", color, c.deep) }
+        check("$name on lime", c.onLime, c.lime)
+        check("$name on soft", c.onSoft, c.soft)
         check("$name on accent", c.onAccent, c.accent)
         check("$name accent on its soft", c.accent, c.accentSoft)
         check("$name negative on its soft", c.negative, c.negativeSoft)

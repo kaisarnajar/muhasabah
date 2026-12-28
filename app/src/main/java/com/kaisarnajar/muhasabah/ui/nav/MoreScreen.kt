@@ -29,7 +29,7 @@ private val places = listOf(
 fun MoreScreen() {
     val navigator = LocalNavigator.current
     Column(Modifier.fillMaxSize()) {
-        Band { TopBar("More") }
+        Band(sprig = true) { TopBar("More") }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Space.margin).padding(bottom = Space.group)) {
             places.forEach { (title, group) ->
                 GroupTitle(title)

@@ -1,5 +1,6 @@
 package com.kaisarnajar.muhasabah.ui.components
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,12 +9,16 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -29,27 +34,74 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import com.kaisarnajar.muhasabah.ui.Loaded
 import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.savedLabel
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Space
+import com.kaisarnajar.muhasabah.ui.theme.TreeColors
+import com.kaisarnajar.muhasabah.ui.theme.isLargeText
 
-/** The head of a screen: a piece of the wall, with the title and what narrows the page. */
+/** The head of a screen: the title and what narrows the page, with a twig in the corner where nothing else is. */
 @Composable
-fun Band(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val colors = AppTheme.colors
+fun Band(modifier: Modifier = Modifier, sprig: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(colors.wall, colors.wallDeep))).statusBarsPadding().padding(bottom = 10.dp),
+        modifier.fillMaxWidth().statusBarsPadding().then(if (sprig && !isLargeText()) Modifier.sprig() else Modifier).padding(bottom = 10.dp),
         content = content,
     )
+}
+
+private val SPRIG_LEAVES = listOf(
+    Triple(40f, 150f, -40f), Triple(66f, 104f, 30f), Triple(92f, 112f, -35f), Triple(112f, 66f, 28f),
+    Triple(142f, 78f, -30f), Triple(158f, 34f, 25f), Triple(190f, 50f, -25f), Triple(204f, 14f, 15f),
+)
+
+/** The twig of the website, drawn 240 wide and scaled. */
+private fun Modifier.sprig() = drawBehind {
+    val unit = 60.dp.toPx() / 180
+    translate(size.width - 248 * unit) {
+        scale(unit, Offset.Zero) {
+            val stem = Path().apply { moveTo(10f, 178f); cubicTo(60f, 130f, 120f, 90f, 226f, 6f) }
+            drawPath(stem, TreeColors.bark, style = Stroke(5f, cap = StrokeCap.Round))
+            SPRIG_LEAVES.forEachIndexed { i, (x, y, turn) ->
+                rotate(turn, Offset(x, y)) { drawOval(TreeColors.leaves[i % 3], Offset(x - 25, y - 12), Size(50f, 24f)) }
+            }
+            drawCircle(TreeColors.blossom, 11f, Offset(126f, 90f))
+            drawCircle(Color.White, 4f, Offset(126f, 90f))
+        }
+    }
+}
+
+/** For a screen that begins in the deep green: the clock and signs at the top stay light, also when it is scrolled. */
+@Composable
+fun DeepStatusBar() {
+    val colors = AppTheme.colors
+    val view = LocalView.current
+    DisposableEffect(view, colors) {
+        val bars = (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
+        bars?.isAppearanceLightStatusBars = false
+        onDispose { bars?.isAppearanceLightStatusBars = !colors.isDark }
+    }
+    Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(colors.deep))
 }
 
 @Composable
@@ -82,7 +134,7 @@ fun <T> Page(
     loaded: Loaded<T>,
     onRefresh: () -> Unit,
     onBack: (() -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {},
+    actions: (@Composable RowScope.() -> Unit)? = null,
     add: Pair<String, () -> Unit>? = null,
     top: @Composable () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
@@ -92,8 +144,8 @@ fun <T> Page(
     val clock = LocalContainer.current.clock
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().imePadding()) {
-            Band {
-                TopBar(title, onBack, actions)
+            Band(sprig = actions == null) {
+                TopBar(title, onBack, actions ?: {})
                 top()
             }
             PullToRefreshBox(loaded.refreshing && loaded.value != null, onRefresh, Modifier.fillMaxSize()) {
