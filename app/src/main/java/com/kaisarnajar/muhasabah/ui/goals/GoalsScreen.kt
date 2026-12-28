@@ -37,12 +37,14 @@ import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.Notices
 import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.components.Chips
+import com.kaisarnajar.muhasabah.ui.components.GOAL_LEAVES
 import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
 import com.kaisarnajar.muhasabah.ui.components.Page
 import com.kaisarnajar.muhasabah.ui.components.ProgressLine
 import com.kaisarnajar.muhasabah.ui.components.QuietText
+import com.kaisarnajar.muhasabah.ui.components.Sprout
 import com.kaisarnajar.muhasabah.ui.components.Tick
 import com.kaisarnajar.muhasabah.ui.components.underline
 import com.kaisarnajar.muhasabah.ui.forms.Confirm
@@ -123,6 +125,7 @@ private fun GoalItem(
                 if (goal.isTopGoal) Text("Main goal", style = AppTheme.type.caption, color = colors.accent)
                 Text(goal.title, style = AppTheme.type.heading)
             }
+            Sprout((progress * GOAL_LEAVES / 100f).roundToInt())
             MoreMenu(goal.title, *menu)
         }
         goal.description?.takeIf { it.isNotBlank() }?.let { QuietText(it) }
