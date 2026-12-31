@@ -1,13 +1,10 @@
 package com.kaisarnajar.muhasabah.domain
 
-import com.kaisarnajar.muhasabah.data.Timetable
 import java.time.LocalTime
 import java.util.Locale
 
-enum class SlotKind { PRAYER, WAKE, SUNRISE, GYM, STUDY, OFFICE, HOME, EVENING, ISHA_END, NIGHT, SLEEP }
-
-/** One part of the day. Times are minutes after midnight. */
-data class Slot(val kind: SlotKind, val title: String, val time: String, val detail: String, val start: Int, val end: Int)
+/** One part of the day. It starts at a minute after midnight; what comes after the next midnight is above 1440. */
+data class Slot(val title: String, val time: String, val detail: String, val start: Int, val isPrayer: Boolean = false)
 
 fun formatTime(minute: Int): String {
     val m = Math.floorMod(minute, DAY_MINUTES)
@@ -17,121 +14,43 @@ fun formatTime(minute: Int): String {
 
 fun formatTime(time: LocalTime): String = formatTime(time.minuteOfDay)
 
-private fun minutes(text: String): Int =
-    runCatching { LocalTime.parse(text.take(5)).minuteOfDay }.getOrDefault(0)
+private const val WAKE_UP = 5 * 60
+private const val MORNING_ENDS = 9 * 60 + 30
+private const val LEAVE_FOR_OFFICE = 10 * 60 + 15
+private const val SLEEP = 22 * 60
 
-/** The website's routine for the day, built from the timetable and the prayer times when they are known. */
-fun planDay(table: Timetable, times: DayTimes?): List<Slot> {
+/** The website's fixed day, with the prayers at their real times when they are known. */
+fun planDay(times: DayTimes?): List<Slot> {
     fun known(name: String) = times?.time(name)?.minuteOfDay
     fun shown(name: String) = known(name)?.let(::formatTime)
 
-    val gym = table.gymPreference
-    val wake = minutes(table.wakeUpTime)
-    val leave = minutes(table.officeDeparture)
-    val back = minutes(table.officeReturn)
-    val sleep = minutes(table.sleepTime)
-    val fajr = known("Fajr") ?: (wake + 45)
-    val sunrise = known("Sunrise") ?: (leave - 90)
-    val maghrib = known("Maghrib") ?: (back + 60)
-    val isha = known("Isha") ?: (back + 180)
+    val fajr = known("Fajr") ?: (5 * 60 + 30)
+    val sunrise = known("Sunrise") ?: (6 * 60 + 30)
+    val maghrib = known("Maghrib") ?: (18 * 60 + 15)
+    val isha = known("Isha") ?: (19 * 60 + 30)
 
     return buildList {
-        fun add(kind: SlotKind, title: String, time: String, detail: String, start: Int, end: Int) =
-            add(Slot(kind, title, time, detail, start, end))
+        fun add(title: String, time: String, start: Int, detail: String = "") = add(Slot(title, time, detail, start))
+        fun pray(prayer: Prayer, time: String, start: Int) = add(Slot(prayer.habit, time, "", start, isPrayer = true))
 
-        val tillSunrise = shown("Sunrise")?.let { "Till Sunrise ($it)" } ?: "Sunrise Routine"
-        if (fajr < wake) {
-            add(SlotKind.PRAYER, "Fajr Prayer", shown("Fajr") ?: "Fajr", "Praying Fajr at dawn", fajr, minOf(fajr + 30, wake))
-            add(
-                SlotKind.WAKE, "Wake Up", formatTime(wake), "Wake up and prepare for the day",
-                wake, if (wake < sunrise) sunrise else wake + 30,
-            )
-            if (wake < sunrise) {
-                add(SlotKind.SUNRISE, "Till Sunrise", tillSunrise, table.tillSunrise, maxOf(wake, sunrise - 15), sunrise)
-            }
-        } else {
-            add(SlotKind.WAKE, "Wake Up", formatTime(wake), "Wake up and prepare for Fajr", wake, fajr)
-            add(
-                SlotKind.PRAYER, "Fajr Prayer", shown("Fajr") ?: "Fajr", "Praying Fajr and early morning adhkar",
-                fajr, minOf(fajr + 30, sunrise),
-            )
-            add(SlotKind.SUNRISE, "Till Sunrise", tillSunrise, table.tillSunrise, minOf(fajr + 30, sunrise), sunrise)
-        }
-
-        if (gym == "AFTER_FAJR") {
-            add(
-                SlotKind.GYM, "Gym (At Sunrise)", shown("Sunrise")?.let { "Sunrise ($it)" } ?: "At Sunrise",
-                "Morning workout at sunrise for 1 hour", sunrise, sunrise + 60,
-            )
-        }
+        add("Wake up", formatTime(WAKE_UP), WAKE_UP)
+        pray(Prayer.FAJR, shown("Fajr") ?: "Dawn", fajr)
         add(
-            SlotKind.STUDY, "Morning Routine", "${shown("Sunrise") ?: "Sunrise"} – ${formatTime(leave)}", table.sunriseTillOffice,
-            if (gym == "AFTER_FAJR") sunrise + 60 else sunrise, if (gym == "BEFORE_OFFICE") leave - 60 else leave,
+            "Before sunrise", "Till ${shown("Sunrise") ?: "sunrise"}", minOf(maxOf(fajr + 30, WAKE_UP + 1), sunrise),
+            "Dua + Adhkar + Fajr Prayer",
         )
-        if (gym == "BEFORE_OFFICE") {
-            add(
-                SlotKind.GYM, "Gym (Before Office)", "1 hr before office", "Morning workout before heading to office",
-                leave - 60, leave,
-            )
-        }
-        add(
-            SlotKind.OFFICE, "Office", "${formatTime(leave)} – ${formatTime(back)}", "Professional work commitments",
-            leave, back,
-        )
-        add(SlotKind.HOME, "Back Home", formatTime(back), "Arrived back home", back, maghrib)
-        if (times != null) {
-            val zuhur = known("Dhuhr") ?: (leave + 180)
-            val asr = known("Asr") ?: (back - 90)
-            add(SlotKind.PRAYER, "Zuhur Prayer", formatTime(zuhur), "Midday prayer — break from work", zuhur, zuhur + 20)
-            add(SlotKind.PRAYER, "Asr Prayer", formatTime(asr), "Afternoon prayer — pause & reflect", asr, asr + 20)
-        }
-        if (gym == "MAGHRIB_TO_ISHA") {
-            add(
-                SlotKind.GYM, "Gym (Maghrib–Isha)", "Between prayers", "Evening workout between Maghrib and Isha",
-                maghrib, maghrib + 60,
-            )
-        }
-        add(
-            SlotKind.PRAYER, "Maghrib Prayer", shown("Maghrib") ?: "Maghrib", "Sunset prayer — gratitude for the day",
-            maghrib, maghrib + 15,
-        )
-        add(
-            SlotKind.EVENING, "Maghrib–Isha",
-            if (times != null && known("Maghrib") != null && known("Isha") != null) "${shown("Maghrib")} – ${shown("Isha")}" else "Maghrib",
-            table.maghribToIsha, if (gym == "MAGHRIB_TO_ISHA") maghrib + 60 else maghrib + 15, isha,
-        )
-        add(
-            SlotKind.PRAYER, "Isha Prayer", shown("Isha") ?: "Isha", "Night prayer — close the day with worship",
-            isha, isha + 20,
-        )
+        add("Morning", "Till ${formatTime(MORNING_ENDS)}", sunrise, "AI Engineering + Breakfast")
+        add("Get ready", formatTime(MORNING_ENDS), MORNING_ENDS)
+        add("Leave for office", formatTime(LEAVE_FOR_OFFICE), LEAVE_FOR_OFFICE)
+        known("Dhuhr")?.let { pray(Prayer.ZUHUR, formatTime(it), it) }
+        known("Asr")?.let { pray(Prayer.ASR, formatTime(it), it) }
+        pray(Prayer.MAGHRIB, shown("Maghrib") ?: "Sunset", maghrib)
+        add("Evening", "Till ${shown("Isha") ?: "Isha"}", maghrib + 15, "Back home and rest")
+        pray(Prayer.ISHA, shown("Isha") ?: "Night", isha)
+        add("Dinner", "After Isha", isha + 20)
+        add("Sleep", "10 – 10:30 PM", SLEEP)
         times?.let(::ishaEnd)?.minuteOfDay?.let { end ->
-            add(
-                SlotKind.ISHA_END, "Isha End Time", formatTime(end), "End of Isha time (Exact half of Sunset to Fajr)",
-                end - 10, end + 10,
-            )
+            add("Isha time ends", formatTime(end), if (end < WAKE_UP) end + DAY_MINUTES else end)
         }
-        if (gym == "AFTER_ISHA") {
-            add(
-                SlotKind.GYM, "Gym (After Isha)", "After Isha", "Evening workout after Isha prayer",
-                isha + 20, minOf(isha + 80, sleep),
-            )
-        }
-        val night = when {
-            shown("Isha") == null -> "Night"
-            gym == "AFTER_ISHA" -> "Post-workout – Sleep"
-            else -> "${shown("Isha")} – Sleep"
-        }
-        add(
-            SlotKind.NIGHT, "Night Routine", night, table.ishaTillSleep,
-            if (gym == "AFTER_ISHA") minOf(isha + 80, sleep) else isha + 20, sleep,
-        )
-        add(SlotKind.SLEEP, "Sleep", formatTime(sleep), "Rest & recovery", sleep, sleep + 30)
-    }
+    }.sortedBy { it.start }
 }
-
-data class NowNext(val now: Slot?, val next: Slot?)
-
-fun List<Slot>.nowAndNext(minute: Int) = NowNext(
-    now = firstOrNull { minute >= it.start && minute < it.end },
-    next = filter { it.start > minute && it.end > it.start }.minByOrNull { it.start },
-)

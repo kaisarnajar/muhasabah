@@ -13,11 +13,3 @@ val CALCULATION_METHODS = linkedMapOf(
 )
 
 val ASR_TIMINGS = linkedMapOf(0 to "Earlier Asr (shadow factor 1×)", 1 to "Later Asr (shadow factor 2×)")
-
-val GYM_TIMES = linkedMapOf(
-    "NONE" to "No Gym",
-    "AFTER_FAJR" to "Right after Fajr",
-    "BEFORE_OFFICE" to "Before leaving Office",
-    "MAGHRIB_TO_ISHA" to "Maghrib to Isha",
-    "AFTER_ISHA" to "After Isha",
-)

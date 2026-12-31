@@ -18,10 +18,10 @@ import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Space
 
 private val places = listOf(
-    "Write and plan" to listOf("Journal" to JournalRoute, "Goals" to GoalsRoute),
+    "Write" to listOf("Journal" to JournalRoute),
     "Library" to listOf("Notes" to NotesRoute, "Books" to BooksRoute, "Documents" to DocumentsRoute),
     "Body" to listOf("Fitness" to FitnessRoute, "Recovery" to RecoveryRoute),
-    "Time" to listOf("Timetable" to TimetableRoute, "Focus timer" to FocusRoute),
+    "Time" to listOf("Focus timer" to FocusRoute),
     "This app" to listOf("Settings" to SettingsRoute),
 )
 

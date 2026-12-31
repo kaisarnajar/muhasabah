@@ -40,10 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kaisarnajar.muhasabah.data.Dashboard
-import com.kaisarnajar.muhasabah.data.Goal
 import com.kaisarnajar.muhasabah.domain.APP_ZONE
 import com.kaisarnajar.muhasabah.domain.appDate
-import com.kaisarnajar.muhasabah.domain.leading
 import com.kaisarnajar.muhasabah.domain.minuteOfDay
 import com.kaisarnajar.muhasabah.domain.monday
 import com.kaisarnajar.muhasabah.domain.toHijri
@@ -61,7 +59,6 @@ import com.kaisarnajar.muhasabah.ui.components.SavedNote
 import com.kaisarnajar.muhasabah.ui.components.SectionTitle
 import com.kaisarnajar.muhasabah.ui.countdown
 import com.kaisarnajar.muhasabah.ui.factoryOf
-import com.kaisarnajar.muhasabah.ui.goals.GoalEditor
 import com.kaisarnajar.muhasabah.ui.long
 import com.kaisarnajar.muhasabah.ui.nav.LocalNavigator
 import com.kaisarnajar.muhasabah.ui.nav.SettingsRoute
@@ -84,10 +81,6 @@ fun HomeScreen(
     val today by remember { derivedStateOf { nowState.value.appDate() } }
     var alerts by rememberSaveable { mutableStateOf(false) }
     val home = state.home
-    val goals by viewModel.goals.collectAsStateWithLifecycle()
-    val goal = goals.let { if (it == null) home?.topGoal else it.leading() }
-    var choosing by rememberSaveable { mutableStateOf(false) }
-    var adding by rememberSaveable { mutableStateOf(false) }
 
     Notices(viewModel)
     OnVisible { viewModel.refresh() }
@@ -98,12 +91,13 @@ fun HomeScreen(
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Deep(Modifier.fillMaxWidth()) {
                 Column(Modifier.statusBarsPadding()) {
+                    Quote(Modifier.padding(horizontal = Space.margin).padding(top = 12.dp))
                     Greeting(today, home, waiting = home != null && home.hasAlerts(today)) { alerts = true }
-                    if (home != null) GoalHero(goal, today, { percent -> goal?.let { viewModel.setProgress(it, percent) } }) { choosing = true }
+                    GoalHero()
                 }
             }
             when {
-                home != null -> Content(state, home, nowState.value, today, goals.orEmpty().filter { it.id != goal?.id && !it.isCompleted }, viewModel, openDay)
+                home != null -> Content(state, home, nowState.value, today, viewModel, openDay)
                 state.error != null -> Message(
                     Icons.Rounded.CloudOff, "Your day couldn't be loaded", state.error!!.message,
                     action = "Try again", onAction = viewModel::refresh,
@@ -114,10 +108,6 @@ fun HomeScreen(
         if (home != null) QuickAdd(Modifier.align(Alignment.BottomEnd).padding(20.dp))
     }
     DeepStatusBar()
-    if (choosing) {
-        ChooseGoal(goals.orEmpty().filterNot { it.isCompleted }, goal, viewModel::lead, onAdd = { adding = true }) { choosing = false }
-    }
-    if (adding) GoalEditor(null) { adding = false }
     if (alerts && home != null) Alerts(home, today, { viewModel.setTrackerDone(it, today) }) { alerts = false }
 }
 
@@ -180,7 +170,6 @@ private fun Content(
     home: Dashboard,
     now: Instant,
     today: LocalDate,
-    otherGoals: List<Goal>,
     viewModel: HomeViewModel,
     openDay: (LocalDate) -> Unit,
 ) {
@@ -195,11 +184,10 @@ private fun Content(
         }
         if (home.date == today) Prayers(state, home, now, today, viewModel, openDay)
         val day = now.atZone(APP_ZONE).toLocalDate().let { state.schedule?.day(it) }
-        NextToday(home.timetable, day, now.atZone(day?.zone ?: APP_ZONE).toLocalTime().minuteOfDay)
+        MyDay(day, now.atZone(day?.zone ?: APP_ZONE).toLocalTime().minuteOfDay)
+        HijriMonths(today.toHijri(home.user.settings.hijriOffset))
         if (home.tasks.isNotEmpty()) TodaysTasks(home.tasks, viewModel::setTask)
         if (weekend.isNotEmpty()) ThisWeekend(weekend, today) { id, done -> viewModel.setWeekend(id, today.monday, done) }
         SpentThisMonth(home.spending)
-        if (otherGoals.isNotEmpty()) OtherGoals(otherGoals)
-        Quote()
     }
 }

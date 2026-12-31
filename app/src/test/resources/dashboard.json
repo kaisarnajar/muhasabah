@@ -222,32 +222,6 @@
    "createdAt": "2026-12-25T05:52:19.140Z"
   }
  ],
- "topGoal": {
-  "id": 1,
-  "title": "Read 1 Juz of Quran daily",
-  "description": "Keep up with daily Quranic reading goals.",
-  "category": "RELIGIOUS",
-  "priority": "HIGH",
-  "progress": 64,
-  "targetDate": "2026-11-15",
-  "isCompleted": false,
-  "isTopGoal": false,
-  "reminders": true,
-  "createdAt": "2026-12-25T05:52:19.079Z"
- },
- "latestGoal": {
-  "id": 1,
-  "title": "Read 1 Juz of Quran daily",
-  "description": "Keep up with daily Quranic reading goals.",
-  "category": "RELIGIOUS",
-  "priority": "HIGH",
-  "progress": 64,
-  "targetDate": "2026-11-15",
-  "isCompleted": false,
-  "isTopGoal": false,
-  "reminders": true,
-  "createdAt": "2026-12-25T05:52:19.079Z"
- },
  "spending": {
   "today": "367.00",
   "week": "2520.00",
@@ -261,17 +235,6 @@
  "recovery": {
   "latest": "2026-12-13T00:00:00.000Z",
   "streakDays": 12
- },
- "timetable": {
-  "wakeUpTime": "05:00",
-  "tillSunrise": "Adhkar & morning reflection",
-  "sunriseTillOffice": "Exercise at home, study technical concepts & breakfast",
-  "officeDeparture": "08:30",
-  "officeReturn": "17:30",
-  "gymPreference": "AFTER_ISHA",
-  "maghribToIsha": "Dua class, Arabic grammar revision & family dinner",
-  "ishaTillSleep": "Isha prayer & family dinner prep",
-  "sleepTime": "22:30"
  },
  "trackers": [
   {

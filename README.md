@@ -1,7 +1,7 @@
 # Muhasabah for Android
 
 The native Android app for [Muhasabah](https://github.com/kaisarnajar/muhasabah-web): prayers, azkaar, tasks, money,
-goals, journal, notes, fitness, recovery, timetable and focus, with the same account and the same data as the website.
+one fixed goal and day, journal, notes, fitness, recovery and focus, with the same account and the same data as the website.
 
 ![Today, Deen and Money in light, Today and Statistics in dark](docs/images/screens.png)
 

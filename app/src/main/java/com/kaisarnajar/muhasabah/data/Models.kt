@@ -161,22 +161,7 @@ data class DebtRecord(
     val createdAt: Moment,
 )
 
-// --- Goals ---
-
-@Serializable
-data class Goal(
-    override val id: Int,
-    val title: String,
-    val description: String?,
-    val category: String,
-    val priority: String,
-    val progress: Int,
-    val targetDate: Day?,
-    val isCompleted: Boolean,
-    val isTopGoal: Boolean,
-    val reminders: Boolean,
-    val createdAt: Moment,
-) : Record
+// --- Journal ---
 
 @Serializable
 data class JournalEntry(
@@ -267,11 +252,9 @@ data class Dashboard(
     val prayerDay: PrayerDay?,
     val spiritual: SpiritualDay,
     val tasks: List<Task>,
-    val topGoal: Goal?,
     val spending: Spending,
     val ledger: Ledger,
     val recovery: Recovery,
-    val timetable: Timetable,
     val trackers: List<Tracker>,
     val upcomingIslamicEvents: List<UpcomingEvent>,
 )
@@ -292,17 +275,4 @@ data class UpcomingEvent(
     val dayLabel: String,
     val description: String,
     val status: String,
-)
-
-@Serializable
-data class Timetable(
-    val wakeUpTime: String,
-    val tillSunrise: String,
-    val sunriseTillOffice: String,
-    val officeDeparture: String,
-    val officeReturn: String,
-    val gymPreference: String,
-    val maghribToIsha: String,
-    val ishaTillSleep: String,
-    val sleepTime: String,
 )

@@ -60,7 +60,6 @@ import com.kaisarnajar.muhasabah.ui.deen.RegisterScreen
 import com.kaisarnajar.muhasabah.ui.deen.StatisticsScreen
 import com.kaisarnajar.muhasabah.ui.fitness.FitnessScreen
 import com.kaisarnajar.muhasabah.ui.focus.FocusScreen
-import com.kaisarnajar.muhasabah.ui.goals.GoalsScreen
 import com.kaisarnajar.muhasabah.ui.home.HomeScreen
 import com.kaisarnajar.muhasabah.ui.journal.JournalScreen
 import com.kaisarnajar.muhasabah.ui.library.BooksScreen
@@ -73,7 +72,6 @@ import com.kaisarnajar.muhasabah.ui.settings.SettingsScreen
 import com.kaisarnajar.muhasabah.ui.tasks.TasksScreen
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Radius
-import com.kaisarnajar.muhasabah.ui.timetable.TimetableScreen
 import java.time.LocalDate
 
 
@@ -149,14 +147,12 @@ private fun SignedIn() {
                 composable<EventsRoute> { EventsScreen() }
                 composable<HabitsRoute> { HabitsScreen() }
                 composable<MoreRoute> { MoreScreen() }
-                composable<GoalsRoute> { GoalsScreen() }
                 composable<JournalRoute> { JournalScreen() }
                 composable<NotesRoute> { NotesScreen() }
                 composable<BooksRoute> { BooksScreen() }
                 composable<DocumentsRoute> { DocumentsScreen() }
                 composable<FitnessRoute> { FitnessScreen() }
                 composable<RecoveryRoute> { RecoveryScreen() }
-                composable<TimetableRoute> { TimetableScreen() }
                 composable<FocusRoute> { FocusScreen() }
                 composable<SettingsRoute> { SettingsScreen() }
             }

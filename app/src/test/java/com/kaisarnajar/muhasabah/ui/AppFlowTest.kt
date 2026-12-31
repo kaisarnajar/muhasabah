@@ -6,8 +6,9 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
-import androidx.compose.ui.test.performSemanticsAction
 import com.kaisarnajar.muhasabah.data.AppJson
+import com.kaisarnajar.muhasabah.domain.GOAL
+import com.kaisarnajar.muhasabah.domain.UmarQuote
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -38,7 +39,6 @@ import java.util.concurrent.CopyOnWriteArrayList
 class AppFlowTest : AppTest() {
     private val server = MockWebServer()
     private var dashboard = AppJson.parseToJsonElement(javaClass.getResource("/dashboard.json")!!.readText()).jsonObject
-    private var goal = dashboard["topGoal"]!!.jsonObject
     private val requests = CopyOnWriteArrayList<Pair<String, JsonObject>>()
 
     @Before
@@ -78,9 +78,6 @@ class AppFlowTest : AppTest() {
                 dashboard = dashboard.with("spiritual" to day.with("habits" to JsonArray(habits)))
                 json(200, dashboard["spiritual"]!!)
             }
-            path == "goals" && method == "GET" ->
-                json(200, JsonObject(mapOf("items" to JsonArray(listOf(goal)), "page" to JsonPrimitive(1), "pageSize" to JsonPrimitive(200), "total" to JsonPrimitive(1))))
-            path == "goals/1" -> json(200, goal.with(*sent.toList().toTypedArray()).also { goal = it })
             path == "tasks" && method == "POST" -> json(201, created.with("isCompleted" to JsonPrimitive(false), "targetDate" to JsonPrimitive("2026-12-25")))
             method == "POST" -> json(201, created)
             else -> json(200, AppJson.parseToJsonElement("""{"items":[],"page":1,"pageSize":200,"total":0}"""))
@@ -112,13 +109,9 @@ class AppFlowTest : AppTest() {
     }
 
     @Test
-    fun `the progress of the leading goal is changed from Home`() {
+    fun `Home has the quote, the fixed goal and the fixed day`() {
         signIn()
-        press("Update progress")
-        rule.onNode(hasContentDescription("Progress of", substring = true)).performSemanticsAction(SemanticsActions.SetProgress) { it(80f) }
-        press("Save progress")
-        assertEquals("80", sent("PATCH goals/1")["progress"]!!.jsonPrimitive.content)
-        waitFor(hasContentDescription("80 percent done"))
+        listOf(UmarQuote.ENGLISH, GOAL, "Leave for office", "16 Rajab 1448 AH").forEach { find(hasText(it, substring = true)) }
     }
 
     @Test

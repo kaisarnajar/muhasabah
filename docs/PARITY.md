@@ -27,12 +27,12 @@
 | Transactions: add, edit, delete, filters, search, breakdown | Yes | S U E |
 | CSV export | Yes, the same file as the website's | U E |
 | Ledger: people, records, paid or pending | Yes | S E |
-| Goals: add, edit, progress, main goal, delete | Yes | S E |
+| One fixed goal on the first page | Yes | U |
 | Journal: four kinds, pin, search, filters | Yes | S E |
 | Notes, books, documents, with folders | Yes | S E |
 | Fitness | Yes | S E |
 | Recovery: days, year, logs | Yes | S U E |
-| Timetable with the current moment | Yes | S E |
+| The fixed day with the current moment, and the Hijri months, on the first page | Yes | U |
 | Prayer place, method, Asr timing | Yes, from the phone's location or typed in | S E |
 | Focus timer and its history | Yes, also with the app closed | U E |
 

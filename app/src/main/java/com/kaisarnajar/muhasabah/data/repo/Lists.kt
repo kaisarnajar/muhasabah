@@ -7,7 +7,6 @@ import com.kaisarnajar.muhasabah.data.Dua
 import com.kaisarnajar.muhasabah.data.FitnessLog
 import com.kaisarnajar.muhasabah.data.FocusSession
 import com.kaisarnajar.muhasabah.data.Folder
-import com.kaisarnajar.muhasabah.data.Goal
 import com.kaisarnajar.muhasabah.data.JournalEntry
 import com.kaisarnajar.muhasabah.data.MuhasabahApi
 import com.kaisarnajar.muhasabah.data.Note
@@ -23,8 +22,6 @@ import com.kaisarnajar.muhasabah.domain.AppClock
 import kotlinx.serialization.json.JsonObject
 import java.time.LocalDate
 
-val PRIORITIES = listOf("LOW", "MEDIUM", "HIGH")
-
 /** Every list of the account, sorted as the website sorts it. */
 class Lists(api: MuhasabahApi, resources: Resources, private val clock: AppClock, onChange: () -> Unit) {
     val transactions = Records(
@@ -35,11 +32,6 @@ class Lists(api: MuhasabahApi, resources: Resources, private val clock: AppClock
     val people = Records(
         api, "people", Person.serializer(), resources,
         order = compareBy<Person> { it.name }.thenBy { it.id }, onChange = onChange,
-    )
-    val goals = Records(
-        api, "goals", Goal.serializer(), resources,
-        order = compareByDescending<Goal> { PRIORITIES.indexOf(it.priority) }.thenByDescending { it.createdAt }.thenByDescending { it.id },
-        onChange = onChange,
     )
     val journal = Records(
         api, "journal", JournalEntry.serializer(), resources,
@@ -105,11 +97,6 @@ class Lists(api: MuhasabahApi, resources: Resources, private val clock: AppClock
         },
         send = { it.replace("weekend-tasks/$id/weeks/$monday", body("status" to status)) },
     )
-
-    suspend fun setGoalDone(id: Int, done: Boolean) =
-        goals.changeNow(id, body("isCompleted" to done)) { it.copy(isCompleted = done, progress = if (done) 100 else it.progress) }
-
-    suspend fun setTopGoal(body: JsonObject): ApiResult<Unit> = goals.changeAndReload { it.replace("goals/top", body) }
 
     suspend fun pinNote(id: Int, pinned: Boolean) = notes.changeNow(id, body("isPinned" to pinned)) { it.copy(isPinned = pinned) }
     suspend fun pinEntry(id: Int, pinned: Boolean) = journal.changeNow(id, body("isPinned" to pinned)) { it.copy(isPinned = pinned) }

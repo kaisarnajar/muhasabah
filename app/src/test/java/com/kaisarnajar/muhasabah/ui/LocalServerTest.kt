@@ -177,25 +177,6 @@ class LocalServerTest : AppTest() {
     }
 
     @Test
-    fun goals() {
-        more("Goals")
-        pressIcon("Add goal")
-        type("Goal", name)
-        save()
-        val id = lists.goals.waitFor { it.title == name }.id
-        option(name, "Edit")
-        type("Progress in percent", "40")
-        save()
-        lists.goals.waitFor { it.id == id && it.progress == 40 }
-        option(name, "Make main goal")
-        lists.goals.waitFor { it.id == id && it.isTopGoal }
-        runBlocking { assertTrue(lists.setGoalDone(id, true) is ApiResult.Ok) }
-        lists.goals.waitFor { it.id == id && it.isCompleted }
-        delete(name)
-        lists.goals.waitGone { it.id == id }
-    }
-
-    @Test
     fun journal() {
         more("Journal")
         pressIcon("Write entry")
@@ -353,15 +334,6 @@ class LocalServerTest : AppTest() {
         until { runBlocking { container.account.refreshUser() }; container.session.session.value?.user?.settings?.locationName == name }
         assertEquals(34.0837, container.session.session.value!!.user.settings.latitude!!, 0.0)
         until { runBlocking { container.home.prayerTimes.refresh() is ApiResult.Ok } }
-    }
-
-    @Test
-    fun timetable() {
-        more("Timetable")
-        pressIcon("Edit timetable")
-        type("From Isha till sleep", name)
-        save()
-        until { runBlocking { container.account.timetable.refresh(); container.account.timetable.get()?.toString().orEmpty().contains(name) } }
     }
 
     @Test

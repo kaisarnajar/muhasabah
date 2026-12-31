@@ -6,10 +6,10 @@ object: calm, unhurried and honest, never a scoreboard.
 
 ## The idea: a garden
 
-What you work towards is a tree. The first page leads with one goal, and its tree has as many green leaves as the goal has
-progress, with a blossom here and there. The website draws the same tree from the same seed. It also grows during a focus
-session, and stands at sign-in and on the lock screen. In a list a goal is a sprout with up to six leaves, and a day is
-one with a leaf for each prayer.
+What you work towards is a tree. The first page leads with one fixed goal and its full tree,
+with a blossom here and there. The website draws the same tree from the same seed. It grows during a focus
+session, and stands at sign-in and on the lock screen. A day is a sprout with a leaf
+for each prayer.
 
 The five prayers are five plain tiles with their times. The state is told by a sign as well as colour:
 
@@ -25,8 +25,8 @@ white sheets.
 
 ## Places
 
-Today, Deen, Tasks, Money and More are words in a dark strip at the bottom. Today has the goal, the prayers, what is
-next, today's tasks if there are any, the weekend, what was spent and the other goals. What waits (near Islamic days, overdue regular care) is
+Today, Deen, Tasks, Money and More are words in a dark strip at the bottom. Today has Umar's words on lime, the goal, the prayers,
+the fixed day, the Hijri months, today's tasks if there are any, the weekend, and what was spent. What waits (near Islamic days, overdue regular care) is
 behind the bell, which has a dot when there is something.
 
 ## Colour
