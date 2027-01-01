@@ -23,7 +23,8 @@ item of a list is a card. The main figure of a page has a gold upper edge.
 
 ## Places
 
-Today, Deen, Tasks, Money and More are words in an emerald strip at the bottom, the open one in gold. Today has Umar's
+Today, Deen, Tasks, Money and More are in a bar at the bottom, as in the academy's app: an icon over a word, the open one
+filled, in gold on a soft pill. More lists the other places under small gold capitals. Today has Umar's
 words on a card with a gold edge, the goal, the prayers, the fixed day, the Hijri months, today's tasks if there are any,
 the weekend, and what was spent. What waits (near Islamic days, overdue regular care) is behind the bell, which has a dot
 when there is something.
@@ -43,8 +44,9 @@ when there is something.
 | Prayed alone | `#B7D9C8` | `#30463A` |
 | Care: delete, what you owe | `#B3261E` | `#FF9D8F` |
 | Gold text and icons | `#765508` | `#E2BD58` |
+| Pill of the open tab | `#F1EAD8` | `#3A3417` |
 
-The emerald of heads and the menu (`#073D2D` to `#0A4936` to `#042A1F`) and the gold of buttons (`#D8AE45`) are the same
+The emerald of heads (`#073D2D` to `#0A4936` to `#042A1F`) and the gold of buttons (`#D8AE45`) are the same
 in both. A test checks the contrast. A missed prayer is an empty tile, not a warning. Dynamic colour is off, as it would
 replace this palette.
 
