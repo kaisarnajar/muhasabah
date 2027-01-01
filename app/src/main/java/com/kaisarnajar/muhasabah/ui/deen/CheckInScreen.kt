@@ -1,6 +1,7 @@
 package com.kaisarnajar.muhasabah.ui.deen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -54,14 +56,17 @@ import com.kaisarnajar.muhasabah.ui.Notices
 import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.components.Band
 import com.kaisarnajar.muhasabah.ui.components.CheckRow
+import com.kaisarnajar.muhasabah.ui.components.DeepStatusBar
 import com.kaisarnajar.muhasabah.ui.components.Field
+import com.kaisarnajar.muhasabah.ui.components.Kicker
 import com.kaisarnajar.muhasabah.ui.components.LoadingBlocks
 import com.kaisarnajar.muhasabah.ui.components.Message
+import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.PrayerTiles
+import com.kaisarnajar.muhasabah.ui.components.ProgressRing
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SavedNote
 import com.kaisarnajar.muhasabah.ui.components.SectionTitle
-import com.kaisarnajar.muhasabah.ui.components.Sprout
 import com.kaisarnajar.muhasabah.ui.factoryOf
 import com.kaisarnajar.muhasabah.ui.long
 import com.kaisarnajar.muhasabah.ui.nav.AzkaarRoute
@@ -94,20 +99,22 @@ fun CheckInScreen(
     Notices(viewModel)
     OnVisible { viewModel.refresh() }
     val day = state.day
+    val scroll = rememberScrollState()
 
     Column(
-        Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(bottom = Space.group),
+        Modifier.fillMaxSize().imePadding().verticalScroll(scroll).padding(bottom = Space.group),
     ) {
         Band {
             Row(Modifier.fillMaxWidth().padding(start = Space.margin, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
+                    Kicker("Deen")
                     val near = state.date >= today.minusDays(1)
                     Text(
                         if (near) state.date.relative(today) else state.date.title(),
                         Modifier.semantics { heading() }, style = AppTheme.type.title,
                     )
                     val hijri = state.date.toHijri(session?.user?.settings?.hijriOffset ?: 0)
-                    Text(if (near) "${state.date.long()}, $hijri" else "$hijri", style = AppTheme.type.label)
+                    Text(if (near) "${state.date.long()}, $hijri" else "$hijri", style = AppTheme.type.label, color = AppTheme.colors.quietOnDeep)
                 }
                 IconButton({ viewModel.open(state.date.minusDays(1)) }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "Previous day") }
                 IconButton({ viewModel.open(state.date.plusDays(1)) }, enabled = state.date < today) {
@@ -115,11 +122,16 @@ fun CheckInScreen(
                 }
             }
             Week(state, today, viewModel::open)
-            if (day != null) {
-                PrayerTiles(day, state.schedule?.day(state.date), first = null, viewModel::setPrayer, Modifier.padding(horizontal = Space.margin))
-            }
         }
         Shortcuts()
+        if (day != null) {
+            Panel(Modifier.padding(horizontal = Space.margin).padding(bottom = 16.dp)) {
+                SectionTitle("Prayers", Modifier.padding(bottom = 10.dp)) {
+                    QuietText("${day.habits.count { it.isPrayer && it.isCompleted }} of ${Prayer.entries.size} prayed")
+                }
+                PrayerTiles(day, state.schedule?.day(state.date), first = null, viewModel::setPrayer)
+            }
+        }
         val error = state.error
         val savedAt = state.savedAt
         if (day != null && error != null && savedAt != null) {
@@ -137,6 +149,7 @@ fun CheckInScreen(
             else -> LoadingBlocks(Modifier.padding(horizontal = Space.margin))
         }
     }
+    DeepStatusBar(scroll)
 }
 
 /** The other parts of Deen. */
@@ -151,7 +164,7 @@ private fun Shortcuts() {
             "Azkaar" to AzkaarRoute(), "Duas" to DuasRoute, "Calendar" to EventsRoute, "Statistics" to StatisticsRoute,
         ).forEach { (label, route) ->
             Box(
-                Modifier.clip(CircleShape).background(AppTheme.colors.sunken).clickable(role = Role.Button) { navigator.open(route) }
+                Modifier.clip(CircleShape).background(AppTheme.colors.surface).border(1.dp, AppTheme.colors.outline, CircleShape).clickable(role = Role.Button) { navigator.open(route) }
                     .heightIn(min = 48.dp).padding(horizontal = 18.dp),
                 contentAlignment = Alignment.Center,
             ) { Text(label, style = AppTheme.type.label) }
@@ -159,10 +172,9 @@ private fun Shortcuts() {
     }
 }
 
-/** Seven sprouts, each with a leaf for every prayer of that day. */
+/** Seven days, each with a ring that closes with its prayers. */
 @Composable
 private fun Week(state: CheckInState, today: LocalDate, open: (LocalDate) -> Unit) {
-    val colors = AppTheme.colors
     val end = minOf(state.date.plusDays(3), today)
     val byDate = remember(state.history) { state.history.associateBy(SpiritualHistoryDay::date) }
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp).selectableGroup()) {
@@ -175,7 +187,7 @@ private fun Week(state: CheckInState, today: LocalDate, open: (LocalDate) -> Uni
                 Modifier
                     .weight(1f)
                     .clip(Radius.control)
-                    .background(if (selected) colors.sunken else colors.background)
+                    .background(if (selected) Color.White.copy(alpha = 0.14f) else Color.Transparent)
                     .selectable(selected, role = Role.Tab) { open(date) }
                     .semantics(mergeDescendants = true) { contentDescription = "${date.long()}, $prayed of 5 prayers" }
                     .padding(vertical = 10.dp),
@@ -187,7 +199,7 @@ private fun Week(state: CheckInState, today: LocalDate, open: (LocalDate) -> Uni
                         date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH), maxLines = 1, softWrap = false,
                         style = AppTheme.type.caption,
                     )
-                    Sprout(prayed, of = Prayer.entries.size, size = 34.dp)
+                    ProgressRing(prayed / Prayer.entries.size.toFloat())
                     Text("${date.dayOfMonth}", style = AppTheme.type.label)
                 }
             }
@@ -198,9 +210,9 @@ private fun Week(state: CheckInState, today: LocalDate, open: (LocalDate) -> Uni
 @Composable
 private fun Day(state: CheckInState, day: SpiritualDay, viewModel: CheckInViewModel) {
     val others = day.habits.filterNot { it.isPrayer }
-    Column(Modifier.padding(horizontal = Space.margin), verticalArrangement = Arrangement.spacedBy(Space.group)) {
+    Column(Modifier.padding(horizontal = Space.margin), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (others.isNotEmpty()) {
-            Column {
+            Panel {
                 val navigator = LocalNavigator.current
                 SectionTitle("Azkaar and habits") {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -215,7 +227,7 @@ private fun Day(state: CheckInState, day: SpiritualDay, viewModel: CheckInViewMo
                 }
             }
         }
-        Column {
+        Panel {
             val surahs = rememberSurahs()
             var editing by rememberSaveable { mutableStateOf(false) }
             val memorized = quranText(day.quranMemorization, surahs)
@@ -225,7 +237,7 @@ private fun Day(state: CheckInState, day: SpiritualDay, viewModel: CheckInViewMo
             if (memorized == null) QuietText("Nothing recorded for this day.") else Text(memorized)
             if (editing) QuranEditor(day.date, day.quranMemorization, surahs) { editing = false }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Panel { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionTitle("Reflection")
             Note.entries.forEach { note ->
                 val draft = state.drafts[note]
@@ -245,6 +257,6 @@ private fun Day(state: CheckInState, day: SpiritualDay, viewModel: CheckInViewMo
                     }
                 }
             }
-        }
+        } }
     }
 }

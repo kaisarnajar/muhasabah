@@ -29,6 +29,7 @@ import com.kaisarnajar.muhasabah.ui.components.Chips
 import com.kaisarnajar.muhasabah.ui.components.Line
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.Page
+import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SearchField
 import com.kaisarnajar.muhasabah.ui.nav.LocalNavigator
@@ -55,12 +56,12 @@ fun EventsScreen() {
     var kind by rememberSaveable { mutableStateOf(EventKind.ALL) }
     var search by rememberSaveable { mutableStateOf("") }
     Page(
-        "Islamic calendar", Loaded(calendar), {}, LocalNavigator.current.back,
+        "Islamic calendar", Loaded(calendar), {}, LocalNavigator.current.back, kicker = "Deen",
         top = {
             SearchField(search, { search = it }, "Search events", Modifier.padding(horizontal = Space.margin))
             Chips(EventKind.entries, kind, { kind = it }, Modifier.padding(top = 8.dp)) { it.filter }
         },
-        spacing = 24.dp,
+        spacing = 16.dp,
     ) { all ->
         val words = search.trim()
         val shown = all.events.filter { event ->
@@ -70,7 +71,7 @@ fun EventsScreen() {
         val narrowed = words.isNotEmpty() || kind != EventKind.ALL
         val months = all.months.sortedBy { (it.monthNum - today.month + 12) % 12 }.filter { !narrowed || it.monthNum in shown }
         item {
-            Column(Modifier.padding(top = 12.dp)) {
+            Panel(gold = true) {
                 QuietText("Today")
                 Text("$today", style = AppTheme.type.title)
             }
@@ -86,7 +87,7 @@ fun EventsScreen() {
 
 @Composable
 private fun Month(month: IslamicMonth, events: List<IslamicEvent>, current: Boolean, day: Int) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Panel { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(month.name, Modifier.semantics { heading() }, style = AppTheme.type.section)
         val notes = listOfNotNull("This month".takeIf { current }, "Sacred month".takeIf { month.isSacred })
         if (notes.isNotEmpty()) Text(notes.joinToString(", "), style = AppTheme.type.label, color = AppTheme.colors.accent)
@@ -106,5 +107,5 @@ private fun Month(month: IslamicMonth, events: List<IslamicEvent>, current: Bool
             if (isLargeText()) Column(Modifier.padding(vertical = 8.dp)) { content() }
             else Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { content() }
         }
-    }
+    } }
 }

@@ -52,17 +52,17 @@ import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.components.DayDots
 import com.kaisarnajar.muhasabah.ui.components.Filter
-import com.kaisarnajar.muhasabah.ui.components.GOAL_LEAVES
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
 import com.kaisarnajar.muhasabah.ui.components.Line
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.Page
+import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.PeriodChips
 import com.kaisarnajar.muhasabah.ui.components.ProgressLine
+import com.kaisarnajar.muhasabah.ui.components.ProgressRing
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SectionTitle
 import com.kaisarnajar.muhasabah.ui.components.Sheet
-import com.kaisarnajar.muhasabah.ui.components.Sprout
 import com.kaisarnajar.muhasabah.ui.components.label
 import com.kaisarnajar.muhasabah.ui.forms.PickDate
 import com.kaisarnajar.muhasabah.ui.money.heading
@@ -75,7 +75,6 @@ import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.halfDone
 import com.kaisarnajar.muhasabah.ui.theme.isLargeText
 import java.time.LocalDate
-import kotlin.math.roundToInt
 
 /** A list of days with a few words each, opened from a number. */
 private class Details(val title: String, val lines: List<Triple<LocalDate, String, PrayerStatus?>>)
@@ -94,10 +93,10 @@ fun StatisticsScreen() {
     var details by remember { mutableStateOf<Details?>(null) }
     OnVisible { model.refresh() }
     Page(
-        "Statistics", state, model::refresh, navigator.back,
+        "Statistics", state, model::refresh, navigator.back, kicker = "Deen",
         actions = { IconButton({ navigator.open(RegisterRoute) }) { Icon(Icons.Rounded.CalendarToday, "Every day") } },
         top = { PeriodChips(filter, today, { filter = it }) },
-        spacing = 28.dp,
+        spacing = 16.dp,
     ) { history ->
         val range = filter.range(today)
         val days = history.filter { it.date in range && it.date <= today }.sortedByDescending { it.date }
@@ -106,18 +105,18 @@ fun StatisticsScreen() {
             val five = counts.filter { it.prayer != TAHAJJUD }
             val prayed = five.sumOf { it.completed }
             val total = five.sumOf { it.total }
-            Row(Modifier.padding(top = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Panel(gold = true) { Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                     QuietText("Prayed, ${filter.label(today).lowercase()}")
                     Text("${if (total == 0) 0 else prayed * 100 / total}%", style = AppTheme.type.number)
                     QuietText("$prayed of $total prayers, ${five.sumOf { it.jamaat }} with jama'at")
                 }
-                Sprout(if (total == 0) 0 else (prayed * GOAL_LEAVES / total.toFloat()).roundToInt(), size = 88.dp)
-            }
+                ProgressRing(if (total == 0) 0f else prayed / total.toFloat(), size = 76.dp)
+            } }
         }
         item("matrix") { Matrix(history, today) }
         item("prayers") {
-            Column {
+            Panel {
                 SectionTitle("Each prayer")
                 counts.forEachIndexed { i, count ->
                     if (i > 0) Line()
@@ -129,7 +128,7 @@ fun StatisticsScreen() {
         }
         item("quran") {
             val quran = quranCount(days)
-            Column(
+            Panel { Column(
                 Modifier.clickable(role = Role.Button, onClickLabel = "Show days") {
                     details = Details("Quran memorization", days.filter { Memorization.parse(it.quranMemorization) != null }
                         .map { Triple(it.date, quranText(it.quranMemorization, surahs).orEmpty(), null) })
@@ -145,14 +144,14 @@ fun StatisticsScreen() {
                         }
                     }
                 }
-            }
+            } }
         }
         listOf(
             "Good deeds" to days.filterNot { it.otherActivities.isNullOrBlank() }.map { Triple(it.date, it.otherActivities!!, null) },
             "Shortcomings" to days.filterNot { it.shortcomings.isNullOrBlank() }.map { Triple(it.date, it.shortcomings!!, null) },
         ).forEach { (title, lines) ->
             item(title) {
-                Column {
+                Panel {
                     SectionTitle(title) { if (lines.size > 3) TextButton({ details = Details(title, lines) }) { Text("All ${lines.size}") } }
                     if (lines.isEmpty()) QuietText("Nothing written in this period.", Modifier.padding(top = 8.dp))
                     lines.take(3).forEach { (day, text) -> ItemRow(text, details = day.heading(today), maxLines = 3) }
@@ -197,7 +196,7 @@ private fun Matrix(history: List<SpiritualHistoryDay>, today: LocalDate) {
     val colors = AppTheme.colors
     val days = (MATRIX_DAYS - 1L downTo 0L).map(today::minusDays)
     val byDate = history.associateBy { it.date }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Panel { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionTitle("Last four weeks")
         val large = isLargeText()
         val row = if (large) 36.dp else 24.dp
@@ -229,7 +228,7 @@ private fun Matrix(history: List<SpiritualHistoryDay>, today: LocalDate) {
             }
         }
         QuietText("A full mark is with jama'at, a half mark is prayed alone, and an outline is not prayed.")
-    }
+    } }
 }
 
 /** The register: every day on record, newest first. Any day can be opened and corrected. */
@@ -245,7 +244,7 @@ fun RegisterScreen() {
     var picking by rememberSaveable { mutableStateOf(false) }
     OnVisible { model.refresh() }
     Page(
-        "Every day", state, model::refresh, navigator.back,
+        "Every day", state, model::refresh, navigator.back, kicker = "Deen",
         actions = { IconButton({ picking = true }) { Icon(Icons.Rounded.EditCalendar, "Open a past day") } },
         top = { PeriodChips(filter, today, { filter = it }, years = state.value.orEmpty().map { it.date.year }) },
     ) { history ->

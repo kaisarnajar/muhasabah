@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoStories
@@ -28,11 +28,11 @@ import com.kaisarnajar.muhasabah.ui.Notices
 import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.components.Chips
 import com.kaisarnajar.muhasabah.ui.components.Field
-import com.kaisarnajar.muhasabah.ui.components.Line
 import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
 import com.kaisarnajar.muhasabah.ui.components.Page
+import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SearchField
 import com.kaisarnajar.muhasabah.ui.forms.ChoiceField
@@ -66,7 +66,7 @@ fun DuasScreen() {
     Notices(model)
     OnVisible { model.refresh() }
     Page(
-        "Duas", state, model::refresh, LocalNavigator.current.back, add = "Add dua" to { adding = true },
+        "Duas", state, model::refresh, LocalNavigator.current.back, kicker = "Deen", add = "Add dua" to { adding = true },
         top = {
             SearchField(search, { search = it }, "Search duas", Modifier.padding(horizontal = Space.margin))
             Chips(listOf(null) + CATEGORIES, category, { category = it }, Modifier.padding(top = 8.dp)) { it?.sentenceCase() ?: "All" }
@@ -83,9 +83,8 @@ fun DuasScreen() {
                 else Message(Icons.Rounded.AutoStories, "Nothing found", "Try other words or another group.")
             }
         }
-        itemsIndexed(shown, { _, dua -> dua.id }) { i, dua ->
-            if (i > 0) Line()
-            Column(Modifier.animateItem().padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        items(shown, { it.id }) { dua ->
+            Panel(Modifier.animateItem().padding(vertical = 6.dp)) { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(dua.title, Modifier.semantics { heading() }, style = AppTheme.type.heading)
@@ -99,7 +98,7 @@ fun DuasScreen() {
                         dua.translation?.takeIf { it.isNotBlank() }?.let { Text(it, color = AppTheme.colors.quietText) }
                     }
                 }
-            }
+            } }
         }
     }
     if (adding) DuaEditor(null) { adding = false }

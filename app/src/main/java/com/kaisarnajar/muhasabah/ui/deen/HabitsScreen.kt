@@ -36,7 +36,7 @@ fun HabitsScreen() {
     var deleting by remember { mutableStateOf<SpiritualHabit?>(null) }
     Notices(model)
     OnVisible { model.refresh() }
-    Page("Daily habits", state, model::refresh, LocalNavigator.current.back, add = "Add habit" to { adding = true }) { habits ->
+    Page("Daily habits", state, model::refresh, LocalNavigator.current.back, kicker = "Deen", add = "Add habit" to { adding = true }) { habits ->
         val (fixed, own) = habits.partition { it.isDefault }
         item { GroupTitle("Yours") }
         if (own.isEmpty()) item { QuietText("Add a habit and it appears in every day's check-in.", Modifier.padding(vertical = 8.dp)) }
