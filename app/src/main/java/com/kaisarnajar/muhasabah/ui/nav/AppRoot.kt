@@ -33,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Density
@@ -51,6 +53,7 @@ import androidx.navigation.toRoute
 import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.LocalSnackbar
 import com.kaisarnajar.muhasabah.ui.auth.LoginScreen
+import com.kaisarnajar.muhasabah.ui.components.pattern
 import com.kaisarnajar.muhasabah.ui.deen.AzkaarScreen
 import com.kaisarnajar.muhasabah.ui.deen.CheckInScreen
 import com.kaisarnajar.muhasabah.ui.deen.DuasScreen
@@ -92,7 +95,7 @@ fun AppRoot() {
     val container = LocalContainer.current
     val ready by container.ready.collectAsStateWithLifecycle()
     val session by container.session.session.collectAsStateWithLifecycle()
-    Box(Modifier.fillMaxSize().background(AppTheme.colors.background)) {
+    Box(Modifier.fillMaxSize().background(AppTheme.colors.background).pattern()) {
         if (ready) {
             // Everything on screen belongs to one account, so another one starts over.
             key(session?.user?.id) { if (session == null) LoginScreen() else SignedIn() }
@@ -111,7 +114,8 @@ private fun SignedIn() {
     var lastTab by rememberSaveable { mutableStateOf(tabs.first().label) }
     CompositionLocalProvider(LocalSnackbar provides snackbar, LocalNavigator provides navigator) {
         Scaffold(
-            containerColor = colors.background,
+            containerColor = Color.Transparent,
+            contentColor = colors.text,
             contentWindowInsets = WindowInsets(0),
             snackbarHost = { SnackbarHost(snackbar) { Snackbar(it, shape = Radius.control) } },
             bottomBar = {
@@ -164,23 +168,23 @@ private fun NavDestination?.shows(tab: Tab) = this?.hierarchy?.any { it.hasRoute
 
 private const val MAX_TAB_SCALE = 1.25f
 
-/** The five places as words in a dark strip that floats above the page. */
+/** The five places as words in an emerald strip that floats above the page. */
 @Composable
 private fun Tabs(current: String, open: (Tab) -> Unit) {
     val colors = AppTheme.colors
     Row(
         Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(CircleShape).background(colors.text).padding(6.dp).selectableGroup(),
+            .shadow(8.dp, CircleShape).background(colors.deep).padding(6.dp).selectableGroup(),
     ) {
         tabs.forEach { tab ->
             val selected = tab.label == current
             Box(
-                Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).background(if (selected) colors.background else colors.text)
+                Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).background(if (selected) colors.gold else Color.Transparent)
                     .selectable(selected, role = Role.Tab) { open(tab) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    tab.label, style = AppTheme.type.label, color = if (selected) colors.text else colors.background,
+                    tab.label, style = AppTheme.type.label, color = if (selected) colors.onGold else colors.onDeep,
                     maxLines = 1, softWrap = false,
                 )
             }
