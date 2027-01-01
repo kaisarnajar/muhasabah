@@ -83,7 +83,7 @@ class PrayerWidget : GlanceAppWidget() {
                 return@Column
             }
             if (data.next != null) {
-                Text(data.next.prayer.habit, style = TextStyle(quiet, 14.sp, FontWeight.Medium))
+                Text(data.next.prayer.habit, style = TextStyle(color { goldText }, 14.sp, FontWeight.Medium))
                 Text(formatTime(data.next.at.toLocalTime()), style = TextStyle(text, 26.sp, FontWeight.Bold), maxLines = 1)
             } else {
                 Text("Open the app for prayer times", style = TextStyle(quiet, 14.sp))
@@ -107,7 +107,7 @@ private fun Mark(prayer: Prayer, status: PrayerStatus) {
     val (fill, text) = when (status) {
         PrayerStatus.NONE -> color { sunken } to color { quietText }
         PrayerStatus.INDIVIDUAL -> color { soft } to color { onSoft }
-        PrayerStatus.JAMAAT -> color { accent } to color { onAccent }
+        PrayerStatus.JAMAAT -> color { done } to color { onDone }
     }
     Box(GlanceModifier.size(26.dp).cornerRadius(9.dp).background(fill), Alignment.Center) {
         Text(prayer.habit.take(1), style = TextStyle(text, 13.sp, FontWeight.Bold))
