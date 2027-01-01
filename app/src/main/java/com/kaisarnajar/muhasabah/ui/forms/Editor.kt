@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,10 +41,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import androidx.compose.runtime.SideEffect
 import androidx.core.view.WindowCompat
 import com.kaisarnajar.muhasabah.data.ApiResult
 import com.kaisarnajar.muhasabah.ui.LocalContainer
+import com.kaisarnajar.muhasabah.ui.components.Band
 import com.kaisarnajar.muhasabah.ui.components.LocalTries
 import com.kaisarnajar.muhasabah.ui.components.PrimaryButton
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
@@ -113,18 +113,20 @@ fun Editor(
         val colors = AppTheme.colors
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect {
-            window?.let { WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightStatusBars = !colors.isDark }
+            window?.let { WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightStatusBars = false }
         }
         BackHandler { close() }
-        Column(Modifier.fillMaxSize().background(colors.background).statusBarsPadding().navigationBarsPadding().imePadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(close) { Icon(Icons.Rounded.Close, "Close") }
-                Text(title, Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() }, style = AppTheme.type.title)
-                actions()
+        Column(Modifier.fillMaxSize().background(colors.background).navigationBarsPadding().imePadding()) {
+            Band {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(close) { Icon(Icons.Rounded.Close, "Close") }
+                    Text(title, Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() }, style = AppTheme.type.title)
+                    actions()
+                }
             }
             CompositionLocalProvider(LocalTries provides saver.tries) { Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).widthIn(max = 640.dp).padding(horizontal = Space.margin)
-                    .padding(top = 8.dp, bottom = 16.dp),
+                    .padding(top = 18.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 content = content,
             ) }

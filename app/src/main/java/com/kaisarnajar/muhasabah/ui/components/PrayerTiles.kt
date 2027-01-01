@@ -116,17 +116,17 @@ private fun Tile(prayer: Prayer, status: PrayerStatus, time: String?, selected: 
     val fillOf = when (status) {
         PrayerStatus.NONE -> colors.surface
         PrayerStatus.INDIVIDUAL -> colors.soft
-        PrayerStatus.JAMAAT -> colors.accent
+        PrayerStatus.JAMAAT -> colors.done
     }
     val fill by animateColorAsState(fillOf, if (AppTheme.reducedMotion) snap() else tween(300), label = "tile")
     val content = when (status) {
         PrayerStatus.NONE -> colors.text
         PrayerStatus.INDIVIDUAL -> colors.onSoft
-        PrayerStatus.JAMAAT -> colors.onAccent
+        PrayerStatus.JAMAAT -> colors.onDone
     }
     Column(
         modifier.clip(Radius.control).background(fill)
-            .border(2.dp, if (selected) colors.text else Color.Transparent, Radius.control)
+            .border(if (selected) 2.dp else 1.dp, if (selected) colors.gold else if (status == PrayerStatus.NONE) colors.line else Color.Transparent, Radius.control)
             .selectable(selected, role = Role.Tab, onClick = onClick)
             .semantics(mergeDescendants = true) {
                 contentDescription = listOfNotNull(prayer.habit, time, status.label).joinToString(", ")
@@ -143,7 +143,7 @@ private fun Tile(prayer: Prayer, status: PrayerStatus, time: String?, selected: 
             Box(Modifier.size(20.dp)) {
                 // One tick alone, two with others, so the colour isn't the only sign.
                 if (status != PrayerStatus.NONE) {
-                    Icon(if (status == PrayerStatus.JAMAAT) Icons.Rounded.DoneAll else Icons.Rounded.Done, null, tint = content)
+                    Icon(if (status == PrayerStatus.JAMAAT) Icons.Rounded.DoneAll else Icons.Rounded.Done, null, tint = if (status == PrayerStatus.JAMAAT) colors.goldLight else content)
                 }
             }
         }
@@ -163,7 +163,7 @@ private fun Answers(prayer: String, status: PrayerStatus, onSelect: (PrayerStatu
             val selected = option == status
             Box(
                 Modifier.heightIn(min = 48.dp).clip(CircleShape)
-                    .background(if (selected) colors.text else colors.text.copy(alpha = 0f))
+                    .background(if (selected) colors.deep else Color.Transparent)
                     .semantics { contentDescription = "$prayer: ${option.label}" }
                     .selectable(selected, role = Role.RadioButton) {
                         if (!selected) {
@@ -173,7 +173,7 @@ private fun Answers(prayer: String, status: PrayerStatus, onSelect: (PrayerStatu
                     }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(option.label, style = AppTheme.type.label, color = if (selected) colors.background else colors.text) }
+            ) { Text(option.label, style = AppTheme.type.label, color = if (selected) colors.onDeep else colors.text) }
         }
     }
 }

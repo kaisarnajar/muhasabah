@@ -1,6 +1,7 @@
 package com.kaisarnajar.muhasabah.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
@@ -31,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
@@ -59,6 +62,7 @@ fun <T> Chips(
     label: (T) -> String,
 ) {
     val colors = AppTheme.colors
+    val deep = LocalOnDeep.current
     val scroll = rememberScrollState()
     // Where the chosen chip lies in the row. Only the row scrolls to it, never the page around it.
     var chosen by remember { mutableStateOf<IntRange?>(null) }
@@ -80,12 +84,22 @@ fun <T> Chips(
                     .heightIn(min = 48.dp)
                     .padding(vertical = 5.dp)
                     .clip(CircleShape)
-                    .background(if (on) colors.text else colors.text.copy(alpha = 0.07f))
+                    .background(
+                        when {
+                            on -> if (deep) colors.gold else colors.deep
+                            deep -> Color.White.copy(alpha = 0.12f)
+                            else -> colors.surface
+                        },
+                    )
+                    .then(if (on || deep) Modifier else Modifier.border(1.dp, colors.outline, CircleShape))
                     .selectable(on, role = Role.Tab) { onSelect(option) }
                     .padding(horizontal = 16.dp, vertical = 9.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label(option), style = AppTheme.type.label, color = if (on) colors.background else colors.text, maxLines = 1)
+                Text(
+                    label(option), style = AppTheme.type.label, maxLines = 1,
+                    color = if (on) (if (deep) colors.onGold else colors.onDeep) else LocalContentColor.current,
+                )
             }
         }
     }
@@ -153,7 +167,7 @@ private fun RangeDialog(initial: DateRange, onClose: () -> Unit, onPick: (DateRa
 
 @Composable
 fun SearchField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier) = Field(
-    value, onChange, label, modifier,
+    value, onChange, label, modifier, search = true,
     trailing = {
         if (value.isEmpty()) Icon(Icons.Rounded.Search, null)
         else IconButton({ onChange("") }) { Icon(Icons.Rounded.Close, "Clear search") }
@@ -164,14 +178,15 @@ fun SearchField(value: String, onChange: (String) -> Unit, label: String, modifi
 @Composable
 fun TwoWay(first: String, other: String, second: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
     val colors = AppTheme.colors
-    Row(modifier.fillMaxWidth().clip(CircleShape).background(colors.sunken).padding(4.dp).selectableGroup()) {
+    val deep = LocalOnDeep.current
+    Row(modifier.fillMaxWidth().clip(CircleShape).background(if (deep) Color.White.copy(alpha = 0.12f) else colors.sunken).padding(4.dp).selectableGroup()) {
         listOf(first to false, other to true).forEach { (label, value) ->
             val on = value == second
             Box(
-                Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).background(if (on) colors.text else colors.sunken)
+                Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).background(if (!on) Color.Transparent else if (deep) colors.gold else colors.deep)
                     .selectable(on, role = Role.RadioButton) { onChange(value) }.padding(8.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(label, style = AppTheme.type.label, color = if (on) colors.background else colors.text) }
+            ) { Text(label, style = AppTheme.type.label, color = if (on) (if (deep) colors.onGold else colors.onDeep) else LocalContentColor.current) }
         }
     }
 }

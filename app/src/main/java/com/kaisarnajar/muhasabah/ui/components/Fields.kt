@@ -1,6 +1,7 @@
 package com.kaisarnajar.muhasabah.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -23,6 +24,8 @@ fun Field(
     error: String? = null,
     hint: String? = null,
     minLines: Int = 1,
+    /** A round field whose label stays inside, as its edge can lie on the emerald. */
+    search: Boolean = false,
     enabled: Boolean = true,
     keyboard: KeyboardOptions = KeyboardOptions.Default,
     actions: KeyboardActions = KeyboardActions.Default,
@@ -34,13 +37,13 @@ fun Field(
     OutlinedTextField(
         value, onChange, modifier.fillMaxWidth(),
         enabled = enabled,
-        label = { Text(label) },
-        placeholder = hint?.let { { Text(it) } },
+        label = if (search) null else ({ Text(label) }),
+        placeholder = (if (search) label else hint)?.let { { Text(it) } },
         isError = problem != null,
         supportingText = problem?.let { { Text(it) } },
         singleLine = minLines == 1,
         minLines = minLines,
-        shape = Radius.control,
+        shape = if (search) CircleShape else Radius.control,
         keyboardOptions = keyboard,
         keyboardActions = actions,
         visualTransformation = transformation,
@@ -50,7 +53,7 @@ fun Field(
             unfocusedContainerColor = colors.surface,
             errorContainerColor = colors.surface,
             disabledContainerColor = colors.sunken,
-            unfocusedBorderColor = colors.quietText.copy(alpha = 0.55f),
+            unfocusedBorderColor = colors.outline,
             focusedBorderColor = colors.accent,
         ),
     )

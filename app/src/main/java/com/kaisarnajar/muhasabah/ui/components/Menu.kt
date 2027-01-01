@@ -25,10 +25,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Radius
@@ -64,15 +64,15 @@ fun ItemRow(
     trailing: @Composable () -> Unit = {},
 ) {
     Row(
-        modifier.fillMaxWidth().underline().clip(Radius.control)
+        modifier.fillMaxWidth().listItem()
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .heightIn(min = 60.dp).padding(vertical = 8.dp),
+            .heightIn(min = 60.dp).listItemPadding(),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leading?.invoke()
         Column(Modifier.weight(1f)) {
-            Text(title, maxLines = maxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(title, maxLines = maxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = AppTheme.type.body.copy(fontWeight = FontWeight.Medium))
             if (!details.isNullOrBlank()) QuietText(details)
         }
         trailing()
@@ -92,7 +92,7 @@ fun GroupTitle(text: String, modifier: Modifier = Modifier, trailing: String? = 
 fun SwitchRow(title: String, on: Boolean, modifier: Modifier = Modifier, details: String? = null, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     val colors = AppTheme.colors
     Row(
-        modifier.fillMaxWidth().underline().clip(Radius.control).toggleable(on, enabled, Role.Switch, onValueChange = onChange).heightIn(min = 56.dp).padding(vertical = 6.dp),
+        modifier.fillMaxWidth().listItem().toggleable(on, enabled, Role.Switch, onValueChange = onChange).heightIn(min = 56.dp).listItemPadding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -103,7 +103,7 @@ fun SwitchRow(title: String, on: Boolean, modifier: Modifier = Modifier, details
             on, null, enabled = enabled,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = colors.onAccent, checkedTrackColor = colors.accent, uncheckedThumbColor = colors.quietText,
-                uncheckedTrackColor = colors.sunken, uncheckedBorderColor = colors.quietText.copy(alpha = 0.55f),
+                uncheckedTrackColor = colors.sunken, uncheckedBorderColor = colors.outline,
             ),
         )
     }

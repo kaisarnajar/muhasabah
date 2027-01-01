@@ -1,6 +1,6 @@
 package com.kaisarnajar.muhasabah.ui.components
 
-import android.app.Activity
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,91 +37,65 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 import com.kaisarnajar.muhasabah.ui.Loaded
 import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.savedLabel
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
+import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.Space
-import com.kaisarnajar.muhasabah.ui.theme.TreeColors
-import com.kaisarnajar.muhasabah.ui.theme.isLargeText
 
-/** The head of a screen: the title and what narrows the page, with a twig in the corner where nothing else is. */
+/** True on the emerald, where chips and rings take lighter colours. */
+val LocalOnDeep = staticCompositionLocalOf { false }
+
+/** The emerald head of a screen: the title and what narrows the page. */
 @Composable
-fun Band(modifier: Modifier = Modifier, sprig: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier.fillMaxWidth().statusBarsPadding().then(if (sprig && !isLargeText()) Modifier.sprig() else Modifier).padding(bottom = 10.dp),
-        content = content,
-    )
+fun Band(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Deep(modifier.fillMaxWidth().clip(Radius.band)) {
+    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(bottom = 14.dp), content = content)
 }
 
-private val SPRIG_LEAVES = listOf(
-    Triple(40f, 150f, -40f), Triple(66f, 104f, 30f), Triple(92f, 112f, -35f), Triple(112f, 66f, 28f),
-    Triple(142f, 78f, -30f), Triple(158f, 34f, 25f), Triple(190f, 50f, -25f), Triple(204f, 14f, 15f),
-)
-
-/** The twig of the website, drawn 240 wide and scaled. */
-private fun Modifier.sprig() = drawBehind {
-    val unit = 60.dp.toPx() / 180
-    translate(size.width - 248 * unit) {
-        scale(unit, Offset.Zero) {
-            val stem = Path().apply { moveTo(10f, 178f); cubicTo(60f, 130f, 120f, 90f, 226f, 6f) }
-            drawPath(stem, TreeColors.bark, style = Stroke(5f, cap = StrokeCap.Round))
-            SPRIG_LEAVES.forEachIndexed { i, (x, y, turn) ->
-                rotate(turn, Offset(x, y)) { drawOval(TreeColors.leaves[i % 3], Offset(x - 25, y - 12), Size(50f, 24f)) }
-            }
-            drawCircle(TreeColors.blossom, 11f, Offset(126f, 90f))
-            drawCircle(Color.White, 4f, Offset(126f, 90f))
-        }
-    }
-}
-
-/** A part of the page in the deep green, with light words. */
+/** A part of the page in emerald, with light words. */
 @Composable
 fun Deep(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) =
-    CompositionLocalProvider(LocalContentColor provides AppTheme.colors.onDeep) {
-        Box(modifier.background(AppTheme.colors.deep), content = content)
+    CompositionLocalProvider(LocalContentColor provides AppTheme.colors.onDeep, LocalOnDeep provides true) {
+        Box(modifier.emerald(), content = content)
     }
 
-/** For a screen that begins in the deep green: the clock and signs at the top stay light, also when it is scrolled. */
+/** Keeps the clock and signs at the top readable when a page with an emerald head is scrolled below them. */
 @Composable
-fun DeepStatusBar() {
-    val colors = AppTheme.colors
-    val view = LocalView.current
-    DisposableEffect(view, colors) {
-        val bars = (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
-        bars?.isAppearanceLightStatusBars = false
-        onDispose { bars?.isAppearanceLightStatusBars = !colors.isDark }
-    }
-    Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(colors.deep))
+fun DeepStatusBar(scroll: ScrollState) {
+    val scrolled by remember { derivedStateOf { scroll.value > 0 } }
+    if (scrolled) Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(AppTheme.colors.deepStart))
 }
 
+/** A small gold heading above a title. */
 @Composable
-fun TopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun Kicker(text: String, modifier: Modifier = Modifier) = Text(
+    text.uppercase(), modifier, style = AppTheme.type.kicker,
+    color = if (LocalOnDeep.current) AppTheme.colors.goldLight else AppTheme.colors.goldText,
+)
+
+@Composable
+fun TopBar(title: String, onBack: (() -> Unit)? = null, kicker: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = if (onBack == null) Space.margin else 8.dp, end = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(start = if (onBack == null) Space.margin else 8.dp, end = 8.dp, top = 6.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-        Text(title, Modifier.weight(1f).padding(start = if (onBack == null) 0.dp else 4.dp, end = 4.dp).semantics { heading() }, style = AppTheme.type.title)
+        Column(Modifier.weight(1f).padding(start = if (onBack == null) 0.dp else 4.dp, end = 4.dp)) {
+            if (kicker != null) Kicker(kicker)
+            Text(title, Modifier.semantics { heading() }, style = AppTheme.type.title)
+        }
         actions()
     }
 }
@@ -130,7 +104,7 @@ fun TopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable Row
 fun AddButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     FloatingActionButton(
         onClick, modifier, shape = CircleShape,
-        containerColor = AppTheme.colors.accent, contentColor = AppTheme.colors.onAccent,
+        containerColor = AppTheme.colors.gold, contentColor = AppTheme.colors.onGold,
     ) { Icon(Icons.Rounded.Add, label) }
 }
 
@@ -144,7 +118,8 @@ fun <T> Page(
     loaded: Loaded<T>,
     onRefresh: () -> Unit,
     onBack: (() -> Unit)? = null,
-    actions: (@Composable RowScope.() -> Unit)? = null,
+    kicker: String? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     add: Pair<String, () -> Unit>? = null,
     top: @Composable () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
@@ -154,14 +129,14 @@ fun <T> Page(
     val clock = LocalContainer.current.clock
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().imePadding()) {
-            Band(sprig = actions == null) {
-                TopBar(title, onBack, actions ?: {})
+            Band {
+                TopBar(title, onBack, kicker, actions)
                 top()
             }
             PullToRefreshBox(loaded.refreshing && loaded.value != null, onRefresh, Modifier.fillMaxSize()) {
                 LazyColumn(
                     Modifier.fillMaxSize(), listState,
-                    contentPadding = PaddingValues(start = Space.margin, end = Space.margin, top = 8.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = Space.margin, end = Space.margin, top = 14.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(spacing),
                 ) {
                     val value = loaded.value

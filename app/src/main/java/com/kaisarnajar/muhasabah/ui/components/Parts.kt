@@ -60,21 +60,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import com.kaisarnajar.muhasabah.ui.theme.Radius
-import com.kaisarnajar.muhasabah.ui.theme.Space
 import com.kaisarnajar.muhasabah.ui.theme.halfDone
 import com.kaisarnajar.muhasabah.ui.theme.isLargeText
 
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable (() -> Unit)? = null) {
+fun SectionTitle(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, trailing: @Composable (() -> Unit)? = null) {
+    val title = @Composable { m: Modifier -> Text(text, m.semantics { heading() }, style = AppTheme.type.section) }
     if (trailing != null && isLargeText()) {
         Column(modifier.fillMaxWidth()) {
-            Text(text, Modifier.semantics { heading() }, style = AppTheme.type.section)
+            title(Modifier)
             trailing()
         }
         return
     }
-    Row(modifier.fillMaxWidth().heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, Modifier.weight(1f).semantics { heading() }, style = AppTheme.type.section)
+    Row(modifier.fillMaxWidth().heightIn(min = 32.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        if (icon != null) IconTile(icon)
+        title(Modifier.weight(1f))
         trailing?.invoke()
     }
 }
@@ -91,32 +92,29 @@ fun PrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     busy: Boolean = false,
-    /** Lime, for the deep green. */
-    onDeep: Boolean = false,
 ) {
     val colors = AppTheme.colors
-    val content = if (onDeep) colors.onLime else colors.onAccent
     Button(
         onClick = { if (!busy) onClick() },
         modifier = modifier.heightIn(min = 52.dp),
         enabled = enabled,
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (onDeep) colors.lime else colors.accent,
-            contentColor = content,
+            containerColor = colors.gold,
+            contentColor = colors.onGold,
             disabledContainerColor = colors.sunken,
             disabledContentColor = colors.quietText,
         ),
     ) {
         if (busy) {
-            CircularProgressIndicator(Modifier.size(18.dp), color = content, strokeWidth = 2.dp)
+            CircularProgressIndicator(Modifier.size(18.dp), color = colors.onGold, strokeWidth = 2.dp)
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = AppTheme.type.body.copy(fontWeight = AppTheme.type.label.fontWeight))
+        Text(text, style = AppTheme.type.heading)
     }
 }
 
-/** A text button in the colour of the words around it, for the deep green. */
+/** A text button in the colour of the words around it, for the emerald. */
 @Composable
 fun QuietButton(text: String, onClick: () -> Unit) =
     TextButton(onClick, colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current)) { Text(text) }
@@ -143,7 +141,7 @@ fun ProgressLine(progress: Float, modifier: Modifier = Modifier, part: Float = p
 fun Tick(checked: Boolean, modifier: Modifier = Modifier) {
     val colors = AppTheme.colors
     val shown by animateFloatAsState(if (checked) 1f else 0f, if (AppTheme.reducedMotion) snap() else tween(220), label = "tick")
-    val ring by animateColorAsState(if (checked) colors.accent else colors.quietText.copy(alpha = 0.7f), label = "ring")
+    val ring by animateColorAsState(if (checked) colors.accent else colors.quietText.copy(alpha = 0.75f), label = "ring")
     Canvas(modifier.size(24.dp)) {
         val r = size.minDimension / 2 - 1.dp.toPx()
         drawCircle(ring, r, style = Stroke(1.6.dp.toPx()))
@@ -172,14 +170,13 @@ fun CheckRow(
     Row(
         modifier
             .fillMaxWidth()
-            .underline()
-            .clip(Radius.control)
+            .listItem()
             .toggleable(checked, role = Role.Checkbox) {
                 haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                 onChange(it)
             }
             .heightIn(min = 52.dp)
-            .padding(vertical = 8.dp),
+            .listItemPadding(),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -218,11 +215,11 @@ fun Message(
     onAction: () -> Unit = {},
 ) {
     Column(
-        modifier.fillMaxWidth().padding(horizontal = Space.group, vertical = 40.dp),
+        modifier.padding(vertical = 16.dp).fillMaxWidth().card().padding(horizontal = 24.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(icon, null, Modifier.size(32.dp), tint = AppTheme.colors.accent)
+        IconTile(icon)
         Text(title, style = AppTheme.type.section, textAlign = TextAlign.Center)
         QuietText(text, textAlign = TextAlign.Center)
         if (action != null) PrimaryButton(action, onAction, Modifier.padding(top = 12.dp))
@@ -238,7 +235,7 @@ fun Placeholder(modifier: Modifier = Modifier) {
         rememberInfiniteTransition(label = "loading")
             .animateFloat(0.5f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "alpha").value
     }
-    Box(modifier.alpha(alpha).clip(Radius.control).background(AppTheme.colors.sunken))
+    Box(modifier.alpha(alpha).clip(Radius.panel).background(AppTheme.colors.sunken))
 }
 
 @Composable
