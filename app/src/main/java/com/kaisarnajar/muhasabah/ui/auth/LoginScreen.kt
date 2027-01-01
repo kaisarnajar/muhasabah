@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentType
@@ -48,11 +49,13 @@ import com.kaisarnajar.muhasabah.data.repo.SessionRepository
 import com.kaisarnajar.muhasabah.ui.components.Deep
 import com.kaisarnajar.muhasabah.ui.components.DeepStatusBar
 import com.kaisarnajar.muhasabah.ui.components.Field
-import com.kaisarnajar.muhasabah.ui.components.GoalTree
 import com.kaisarnajar.muhasabah.ui.components.PrimaryButton
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.factoryOf
+import com.kaisarnajar.muhasabah.ui.home.Quote
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
+import com.kaisarnajar.muhasabah.ui.theme.Radius
+import com.kaisarnajar.muhasabah.ui.theme.Space
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -85,16 +88,17 @@ fun LoginScreen(viewModel: LoginViewModel = viewModel(factory = factoryOf { Logi
     var password by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
+    val scroll = rememberScrollState()
     val submit = {
         focus.clearFocus()
         viewModel.signIn(email, password)
     }
     Column(
-        Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().imePadding().verticalScroll(scroll),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Deep(Modifier.fillMaxWidth()) {
-            GoalTree(0.64f, Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 16.dp).widthIn(max = 340.dp).fillMaxWidth(0.86f))
+        Deep(Modifier.fillMaxWidth().clip(Radius.band)) {
+            Quote(Modifier.align(Alignment.Center).statusBarsPadding().padding(horizontal = Space.margin).padding(top = 16.dp, bottom = 28.dp).widthIn(max = 480.dp))
         }
         Column(
             Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 24.dp).padding(top = 28.dp, bottom = 24.dp).navigationBarsPadding(),
@@ -138,5 +142,5 @@ fun LoginScreen(viewModel: LoginViewModel = viewModel(factory = factoryOf { Logi
             )
         }
     }
-    DeepStatusBar()
+    DeepStatusBar(scroll)
 }

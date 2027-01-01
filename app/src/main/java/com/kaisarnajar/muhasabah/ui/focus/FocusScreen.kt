@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
@@ -60,12 +59,13 @@ import com.kaisarnajar.muhasabah.ui.components.Chips
 import com.kaisarnajar.muhasabah.ui.components.Deep
 import com.kaisarnajar.muhasabah.ui.components.Field
 import com.kaisarnajar.muhasabah.ui.components.Filter
-import com.kaisarnajar.muhasabah.ui.components.GoalTree
+import com.kaisarnajar.muhasabah.ui.components.FocusRing
 import com.kaisarnajar.muhasabah.ui.components.GroupTitle
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
 import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
 import com.kaisarnajar.muhasabah.ui.components.Page
+import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.PeriodChips
 import com.kaisarnajar.muhasabah.ui.components.PrimaryButton
 import com.kaisarnajar.muhasabah.ui.components.QuietButton
@@ -84,10 +84,11 @@ import com.kaisarnajar.muhasabah.ui.recordsViewModel
 import com.kaisarnajar.muhasabah.ui.rememberNow
 import com.kaisarnajar.muhasabah.ui.spoken
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
+import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.Space
-import kotlinx.coroutines.launch
 import java.time.Duration
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 private val PRESETS = listOf(15, 25, 45, 60)
 
@@ -130,7 +131,7 @@ fun FocusScreen() {
                     focus.pausedLeft != null -> "Continue"
                     else -> "Start"
                 },
-                { scope.launch { if (focus.endsAt != null) timer.pause() else timer.start() } }, Modifier.widthIn(min = 200.dp), onDeep = true,
+                { scope.launch { if (focus.endsAt != null) timer.pause() else timer.start() } }, Modifier.widthIn(min = 200.dp),
             )
             if (focus.active) {
                 Row {
@@ -142,15 +143,14 @@ fun FocusScreen() {
     }
 
     Page(
-        "Focus timer", history.copy(value = history.value.orEmpty()), model::refresh, LocalNavigator.current.back,
+        "Focus timer", history.copy(value = history.value.orEmpty()), model::refresh, LocalNavigator.current.back, kicker = "Time",
         actions = { IconButton({ full = true }) { Icon(Icons.Rounded.Fullscreen, "Full screen") } },
     ) { sessions ->
         item("timer") {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                Deep(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))) {
+                Deep(Modifier.padding(top = 8.dp).fillMaxWidth().clip(Radius.quote)) {
                     Column(Modifier.padding(horizontal = 20.dp, vertical = 24.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
-                        GrowingTree(focus, left, Modifier.widthIn(max = 260.dp))
-                        Clock(focus, left)
+                        Session(focus, left, Modifier.widthIn(max = 260.dp))
                         buttons()
                     }
                 }
@@ -182,7 +182,7 @@ fun FocusScreen() {
         val shown = sessions.filter { it.completedAt.appDate() in filter.range(today) }
         item("stats") {
             val minutes = shown.sumOf { it.duration }
-            Row(Modifier.padding(top = 12.dp)) {
+            Panel(Modifier.padding(top = 12.dp), gold = true) { Row {
                 listOf(
                     String.format(Locale.ENGLISH, "%.1f h", minutes / 60f) to "focused",
                     formatMinutes(sessions.filter { it.completedAt.appDate() == today }.sumOf { it.duration }) to "today",
@@ -194,7 +194,7 @@ fun FocusScreen() {
                         QuietText(label)
                     }
                 }
-            }
+            } }
         }
         shown.groupBy { it.completedAt.appDate() }.forEach { (day, group) ->
             item("day-$day") { GroupTitle(day.heading(today), trailing = formatMinutes(group.sumOf { it.duration })) }
@@ -209,8 +209,7 @@ fun FocusScreen() {
     }
     if (full) {
         FullScreen({ full = false }) {
-            GrowingTree(focus, left, Modifier.weight(1f, fill = false).widthIn(max = 420.dp))
-            Clock(focus, left)
+            Session(focus, left, Modifier.weight(1f, fill = false).widthIn(max = 420.dp))
             if (focus.label.isNotBlank()) Text(focus.label, style = AppTheme.type.heading)
             buttons()
         }
@@ -239,10 +238,9 @@ private fun LabelField(saved: String, onSave: (String) -> Unit) {
     Field(text, { text = it.take(500); onSave(text) }, "What are you working on? (optional)", keyboard = Sentences)
 }
 
-/** The tree gains its leaves as the session passes. */
 @Composable
-private fun GrowingTree(focus: FocusState, left: Duration, modifier: Modifier) =
-    GoalTree(if (focus.active) 1 - left.toMillis() / focus.total.toFloat() else 0f, modifier)
+private fun Session(focus: FocusState, left: Duration, modifier: Modifier) =
+    FocusRing(if (focus.active) 1 - left.toMillis() / focus.total.toFloat() else 0f, modifier.fillMaxWidth()) { Clock(focus, left) }
 
 @Composable
 private fun Clock(focus: FocusState, left: Duration) {
@@ -254,7 +252,7 @@ private fun Clock(focus: FocusState, left: Duration) {
     Column(
         Modifier.clearAndSetSemantics { contentDescription = "${left.spoken()}, $status" }, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(left.countdown(), style = AppTheme.type.number, maxLines = 1)
+        Text(left.countdown(), style = AppTheme.type.clock, maxLines = 1)
         Text(status, style = AppTheme.type.label, color = AppTheme.colors.quietOnDeep)
     }
 }

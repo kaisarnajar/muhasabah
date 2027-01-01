@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,7 +33,7 @@ import androidx.core.content.getSystemService
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import com.kaisarnajar.muhasabah.ui.components.Deep
-import com.kaisarnajar.muhasabah.ui.components.GoalTree
+import com.kaisarnajar.muhasabah.ui.components.FocusRing
 import com.kaisarnajar.muhasabah.ui.components.PrimaryButton
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -97,9 +100,9 @@ fun LockScreen(activity: FragmentActivity, onOpen: () -> Unit) {
                 Modifier.align(Alignment.Center).padding(32.dp),
                 Arrangement.spacedBy(24.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
             ) {
-                GoalTree(0f, Modifier.weight(1f, fill = false).widthIn(max = 240.dp))
+                FocusRing(1f, Modifier.size(180.dp)) { Icon(Icons.Rounded.Lock, null, Modifier.size(44.dp), tint = AppTheme.colors.goldLight) }
                 Text("Muhasabah is locked", style = AppTheme.type.title)
-                PrimaryButton("Unlock", ask, onDeep = true)
+                PrimaryButton("Unlock", ask)
             }
         }
     }
