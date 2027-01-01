@@ -1,24 +1,40 @@
 package com.kaisarnajar.muhasabah.ui.home
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Weekend
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import com.kaisarnajar.muhasabah.data.Dashboard
 import com.kaisarnajar.muhasabah.data.Spending
 import com.kaisarnajar.muhasabah.data.Task
@@ -32,6 +48,7 @@ import com.kaisarnajar.muhasabah.ui.asMoney
 import com.kaisarnajar.muhasabah.ui.components.CheckRow
 import com.kaisarnajar.muhasabah.ui.components.GroupTitle
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
+import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SectionTitle
 import com.kaisarnajar.muhasabah.ui.components.Sheet
@@ -43,15 +60,11 @@ import com.kaisarnajar.muhasabah.ui.relative
 import com.kaisarnajar.muhasabah.ui.tasks.TaskView
 import com.kaisarnajar.muhasabah.ui.tasks.isOverdue
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
+import com.kaisarnajar.muhasabah.ui.theme.ArabicFont
 import com.kaisarnajar.muhasabah.ui.theme.Radius
 import java.time.LocalDate
 
 private const val WEEKEND_SHOWN = 4
-
-/** One part of the day on a white sheet. */
-@Composable
-fun Panel(content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxWidth().clip(Radius.panel).background(AppTheme.colors.surface).padding(horizontal = 20.dp, vertical = 16.dp), content = content)
 
 /** The way from a part of the day to its own page. */
 @Composable
@@ -63,7 +76,7 @@ fun Way(text: String, route: Any) {
 @Composable
 fun TodaysTasks(tasks: List<Task>, onToggle: (Int, Boolean) -> Unit) {
     Panel {
-        SectionTitle("Today's tasks") { QuietText("${tasks.count { it.isCompleted }} of ${tasks.size}") }
+        SectionTitle("Today's tasks", icon = Icons.Rounded.TaskAlt) { QuietText("${tasks.count { it.isCompleted }} of ${tasks.size}") }
         tasks.forEach { task -> CheckRow(task.title, task.isCompleted, { onToggle(task.id, it) }, strikeWhenDone = true) }
     }
 }
@@ -73,7 +86,7 @@ fun TodaysTasks(tasks: List<Task>, onToggle: (Int, Boolean) -> Unit) {
 fun ThisWeekend(tasks: List<WeekendTask>, today: LocalDate, onToggle: (Int, Boolean) -> Unit) {
     fun WeekendTask.isDone() = status(today.monday, today) == WeekStatus.DONE
     Panel {
-        SectionTitle("This weekend") { Way("${tasks.count { it.isDone() }} of ${tasks.size} done", TasksRoute(TaskView.WEEKEND.name)) }
+        SectionTitle("This weekend", icon = Icons.Outlined.Weekend) { Way("${tasks.count { it.isDone() }} of ${tasks.size} done", TasksRoute(TaskView.WEEKEND.name)) }
         tasks.sortedBy { it.isDone() }.take(WEEKEND_SHOWN).forEach { task ->
             CheckRow(task.title, task.isDone(), { onToggle(task.id, it) }, strikeWhenDone = true)
         }
@@ -84,7 +97,7 @@ fun ThisWeekend(tasks: List<WeekendTask>, today: LocalDate, onToggle: (Int, Bool
 fun SpentThisMonth(spending: Spending) {
     val navigator = LocalNavigator.current
     Panel {
-        SectionTitle("Spent this month") { Way("See all", MoneyRoute()) }
+        SectionTitle("Spent this month", icon = Icons.Rounded.Payments) { Way("See all", MoneyRoute()) }
         Text(
             spending.month.asMoney(),
             Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Open money") { navigator.open(MoneyRoute()) }.padding(vertical = 4.dp),
@@ -126,17 +139,43 @@ fun Alerts(home: Dashboard, today: LocalDate, onDone: (Int) -> Unit, onClose: ()
     }
 }
 
-/** The words the day begins with, on lime to stand out from the deep green. */
+/** The words the day begins with, on an emerald card with a gold edge. */
 @Composable
 fun Quote(modifier: Modifier = Modifier) {
     val colors = AppTheme.colors
     Column(
-        modifier.fillMaxWidth().clip(Radius.panel).background(colors.lime).padding(horizontal = 18.dp, vertical = 16.dp),
+        modifier.fillMaxWidth().clip(Radius.quote).background(Brush.linearGradient(listOf(colors.deepRaised, colors.deep, colors.deepEnd)))
+            .border(1.dp, colors.gold.copy(alpha = 0.45f), Radius.quote)
+            .drawWithContent {
+                drawContent()
+                drawRect(Brush.horizontalGradient(listOf(colors.gold.copy(alpha = 0.25f), colors.goldLight, colors.gold.copy(alpha = 0.25f))), size = Size(size.width, 5.dp.toPx()))
+            }
+            .padding(horizontal = 18.dp).padding(top = 20.dp, bottom = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(UmarQuote.ARABIC, Modifier.fillMaxWidth(), color = colors.onLime, style = AppTheme.type.arabic, textAlign = TextAlign.Center)
-        Text(UmarQuote.ENGLISH, color = colors.onLime, textAlign = TextAlign.Center)
-        Text("${UmarQuote.AUTHOR} ${UmarQuote.HONORIFIC}", color = colors.onLime, style = AppTheme.type.label, textAlign = TextAlign.Center)
+        Text(UmarQuote.ARABIC, Modifier.fillMaxWidth(), color = colors.onDeep, style = AppTheme.type.arabic, textAlign = TextAlign.Center)
+        Divider()
+        Text("“${UmarQuote.ENGLISH}”", color = colors.onDeep, style = AppTheme.type.quote, textAlign = TextAlign.Center)
+        Text(
+            buildAnnotatedString {
+                append("${UmarQuote.AUTHOR} ")
+                withStyle(SpanStyle(fontFamily = ArabicFont, fontWeight = FontWeight.Normal, fontSize = 1.25.em)) { append(UmarQuote.HONORIFIC) }
+            },
+            color = colors.goldLight, style = AppTheme.type.label, textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** A gold diamond between two short lines. */
+@Composable
+private fun Divider() {
+    val gold = AppTheme.colors.goldLight
+    Canvas(Modifier.size(124.dp, 12.dp)) {
+        val side = 8.dp.toPx()
+        rotate(45f) { drawRect(gold, center - Offset(side / 2, side / 2), Size(side, side)) }
+        listOf(0f, size.width - 48.dp.toPx()).forEach { x ->
+            drawLine(gold.copy(alpha = 0.45f), Offset(x, center.y), Offset(x + 48.dp.toPx(), center.y), 1.dp.toPx())
+        }
     }
 }

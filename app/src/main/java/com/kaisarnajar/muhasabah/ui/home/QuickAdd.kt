@@ -5,7 +5,6 @@ import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.TaskAlt
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,13 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.kaisarnajar.muhasabah.domain.JournalCategory
 import com.kaisarnajar.muhasabah.ui.components.AddButton
+import com.kaisarnajar.muhasabah.ui.components.IconTile
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
 import com.kaisarnajar.muhasabah.ui.components.Sheet
 import com.kaisarnajar.muhasabah.ui.fitness.WorkoutEditor
 import com.kaisarnajar.muhasabah.ui.journal.EntryEditor
 import com.kaisarnajar.muhasabah.ui.money.TransactionEditor
 import com.kaisarnajar.muhasabah.ui.tasks.TaskEditor
-import com.kaisarnajar.muhasabah.ui.theme.AppTheme
 
 private enum class Quick(val label: String, val icon: ImageVector) {
     TASK("Task", Icons.Rounded.TaskAlt),
@@ -40,7 +39,7 @@ fun QuickAdd(modifier: Modifier) {
         Sheet("Add", { choosing = false }) {
             Quick.entries.forEach { quick ->
                 item(quick.name) {
-                    ItemRow(quick.label, onClick = { choosing = false; adding = quick }, leading = { Icon(quick.icon, null, tint = AppTheme.colors.accent) })
+                    ItemRow(quick.label, onClick = { choosing = false; adding = quick }, leading = { IconTile(quick.icon) })
                 }
             }
         }

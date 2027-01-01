@@ -53,6 +53,7 @@ import com.kaisarnajar.muhasabah.ui.components.Deep
 import com.kaisarnajar.muhasabah.ui.components.DeepStatusBar
 import com.kaisarnajar.muhasabah.ui.components.LoadingBlocks
 import com.kaisarnajar.muhasabah.ui.components.Message
+import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.PrayerTiles
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SavedNote
@@ -66,8 +67,8 @@ import com.kaisarnajar.muhasabah.ui.rememberNow
 import com.kaisarnajar.muhasabah.ui.savedLabel
 import com.kaisarnajar.muhasabah.ui.spoken
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
+import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.Space
-import com.kaisarnajar.muhasabah.ui.theme.TreeColors
 import java.time.Instant
 import java.time.LocalDate
 
@@ -81,6 +82,7 @@ fun HomeScreen(
     val today by remember { derivedStateOf { nowState.value.appDate() } }
     var alerts by rememberSaveable { mutableStateOf(false) }
     val home = state.home
+    val scroll = rememberScrollState()
 
     Notices(viewModel)
     OnVisible { viewModel.refresh() }
@@ -88,18 +90,18 @@ fun HomeScreen(
     LaunchedEffect(today) { if (home?.date?.let { it != today } == true) viewModel.refresh() }
 
     PullToRefreshBox(state.refreshing && home != null, viewModel::refresh, Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Deep(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+            Deep(Modifier.fillMaxWidth().clip(Radius.band)) {
                 Column(Modifier.statusBarsPadding()) {
                     Quote(Modifier.padding(horizontal = Space.margin).padding(top = 12.dp))
+                    GoalHero(Modifier.padding(top = 26.dp))
                     Greeting(today, home, waiting = home != null && home.hasAlerts(today)) { alerts = true }
-                    GoalHero()
                 }
             }
             when {
                 home != null -> Content(state, home, nowState.value, today, viewModel, openDay)
                 state.error != null -> Message(
-                    Icons.Rounded.CloudOff, "Your day couldn't be loaded", state.error!!.message,
+                    Icons.Rounded.CloudOff, "Your day couldn't be loaded", state.error!!.message, Modifier.padding(horizontal = Space.margin),
                     action = "Try again", onAction = viewModel::refresh,
                 )
                 else -> LoadingBlocks(Modifier.padding(horizontal = Space.margin))
@@ -107,7 +109,7 @@ fun HomeScreen(
         }
         if (home != null) QuickAdd(Modifier.align(Alignment.BottomEnd).padding(20.dp))
     }
-    DeepStatusBar()
+    DeepStatusBar(scroll)
     if (alerts && home != null) Alerts(home, today, { viewModel.setTrackerDone(it, today) }) { alerts = false }
 }
 
@@ -116,7 +118,7 @@ fun HomeScreen(
 private fun Greeting(today: LocalDate, home: Dashboard?, waiting: Boolean, openAlerts: () -> Unit) {
     val hijri = remember(today, home?.user?.settings?.hijriOffset) { today.toHijri(home?.user?.settings?.hijriOffset ?: 0) }
     val navigator = LocalNavigator.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = Space.margin).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = Space.margin).padding(top = 10.dp, bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(today.long(), style = AppTheme.type.heading)
             Text("$hijri", style = AppTheme.type.label, color = AppTheme.colors.quietOnDeep)
@@ -124,7 +126,7 @@ private fun Greeting(today: LocalDate, home: Dashboard?, waiting: Boolean, openA
         IconButton(openAlerts, enabled = home != null) {
             Box {
                 Icon(Icons.Outlined.Notifications, if (waiting) "Alerts, some are waiting" else "Alerts")
-                if (waiting) Box(Modifier.align(Alignment.TopEnd).offset(2.dp, (-1).dp).size(9.dp).clip(CircleShape).background(TreeColors.blossom))
+                if (waiting) Box(Modifier.align(Alignment.TopEnd).offset(2.dp, (-1).dp).size(9.dp).clip(CircleShape).background(AppTheme.colors.gold))
             }
         }
         IconButton({ navigator.open(SettingsRoute) }, Modifier.offset(8.dp)) { Icon(Icons.Outlined.Person, "Profile and settings") }
@@ -142,7 +144,7 @@ private fun Prayers(
     openDay: (LocalDate) -> Unit,
 ) {
     val next = state.schedule?.next(now)
-    Column {
+    Panel {
         val left = next?.countdown(now)
         SectionTitle(
             if (next == null || left == null) "Prayers" else "${next.prayer.habit} in ${left.brief()}",
@@ -176,7 +178,7 @@ private fun Content(
     val weekend by viewModel.weekend.collectAsStateWithLifecycle()
     val savedAt = state.savedAt
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = Space.margin).padding(top = 24.dp, bottom = 96.dp),
+        Modifier.fillMaxWidth().padding(horizontal = Space.margin).padding(top = 20.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         if (state.error != null && savedAt != null) {

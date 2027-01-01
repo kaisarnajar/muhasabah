@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,10 +30,12 @@ import com.kaisarnajar.muhasabah.domain.HijriDate
 import com.kaisarnajar.muhasabah.domain.ISLAMIC_MONTHS
 import com.kaisarnajar.muhasabah.domain.Slot
 import com.kaisarnajar.muhasabah.domain.planDay
+import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SectionTitle
 import com.kaisarnajar.muhasabah.ui.nav.EventsRoute
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
+import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.isLargeText
 
 /** The whole fixed day from top to bottom, with the present moment marked. */
@@ -39,7 +44,7 @@ fun MyDay(day: DayTimes?, minute: Int) {
     val slots = planDay(day)
     val current = slots.indexOfLast { it.start <= minute }
     Panel {
-        SectionTitle("My day", Modifier.padding(bottom = 14.dp))
+        SectionTitle("My day", Modifier.padding(bottom = 14.dp), Icons.Rounded.Schedule)
         slots.forEachIndexed { i, slot -> SlotLine(slot, live = i == current, last = i == slots.lastIndex) }
     }
 }
@@ -55,15 +60,15 @@ private fun SlotLine(slot: Slot, live: Boolean, last: Boolean) {
         Column(Modifier.width(16.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier.padding(top = 5.dp).size(if (marked) 14.dp else 10.dp).clip(CircleShape)
-                    .background(if (marked) colors.accent else colors.surface)
-                    .border(2.dp, if (marked) colors.accent else colors.quietText.copy(alpha = 0.5f), CircleShape),
+                    .background(if (live) colors.gold else if (marked) colors.accent else colors.surface)
+                    .border(2.dp, if (live) colors.gold else if (marked) colors.accent else colors.outline, CircleShape),
             )
             if (!last) Box(Modifier.width(2.dp).weight(1f).background(colors.line))
         }
         Column(Modifier.weight(1f).padding(bottom = if (last) 0.dp else 18.dp)) {
             Text(
                 slot.title, style = if (slot.isPrayer) AppTheme.type.heading else AppTheme.type.body,
-                color = if (live) colors.accent else colors.text,
+                color = if (live) colors.goldText else colors.text,
             )
             QuietText(if (live) "Now, ${slot.time}" else slot.time)
             if (slot.detail.isNotEmpty()) Text(slot.detail, Modifier.padding(top = 2.dp))
@@ -76,17 +81,17 @@ private fun SlotLine(slot: Slot, live: Boolean, last: Boolean) {
 fun HijriMonths(today: HijriDate) {
     val colors = AppTheme.colors
     Panel {
-        SectionTitle("$today") { Way("Events", EventsRoute) }
+        SectionTitle("$today", icon = Icons.Rounded.CalendarToday) { Way("Events", EventsRoute) }
         ISLAMIC_MONTHS.withIndex().chunked(if (isLargeText()) 1 else 2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 row.forEach { (i, name) ->
                     val current = i + 1 == today.month
                     Row(
-                        Modifier.weight(1f).padding(vertical = 8.dp).semantics(mergeDescendants = true) { if (current) stateDescription = "This month" },
+                        Modifier.weight(1f).clip(Radius.control).background(if (current) colors.deep else colors.surface).padding(horizontal = 10.dp, vertical = 8.dp).semantics(mergeDescendants = true) { if (current) stateDescription = "This month" },
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        QuietText("${i + 1}", Modifier.width(20.dp))
-                        Text(name, style = AppTheme.type.label, color = if (current) colors.accent else colors.text)
+                        Text("${i + 1}", Modifier.width(20.dp), style = AppTheme.type.label, color = if (current) colors.goldLight else colors.quietText)
+                        Text(name, style = AppTheme.type.label, color = if (current) colors.onDeep else colors.text)
                     }
                 }
             }
