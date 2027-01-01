@@ -29,6 +29,7 @@ class ContrastTest {
         }
         listOf("text" to c.onDeep, "quiet text" to c.quietOnDeep, "gold" to c.goldLight).forEach { (what, color) -> check("$name $what on deep", color, c.deep) }
         check("$name on gold", c.onGold, c.gold)
+        check("$name open tab", c.goldText, c.tab)
         check("$name on soft", c.onSoft, c.soft)
         check("$name on accent", c.onAccent, c.accent)
         check("$name accent on its soft", c.accent, c.accentSoft)

@@ -27,6 +27,7 @@ data class AppColors(
     val onDone: Color,
     /** Gold that is readable on the page, for small headings and icons. */
     val goldText: Color,
+    val tab: Color,
 ) {
     /** The emerald of the menu and the head of every screen, and its gold, the same in light and dark. */
     val deep = Color(0xFF0A4936)
@@ -59,6 +60,7 @@ val LightColors = AppColors(
     done = Color(0xFF0A4936),
     onDone = Color(0xFFFFFFFF),
     goldText = Color(0xFF765508),
+    tab = Color(0xFFF1EAD8),
 )
 
 val DarkColors = AppColors(
@@ -80,6 +82,7 @@ val DarkColors = AppColors(
     done = Color(0xFF11634B),
     onDone = Color(0xFFFFFFFF),
     goldText = Color(0xFFE2BD58),
+    tab = Color(0xFF3A3417),
 )
 
 /** [AppColors.soft] as a small mark straight on the page, where it has to stand out by itself. */
