@@ -3,7 +3,6 @@ package com.kaisarnajar.muhasabah.ui.fitness
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FitnessCenter
@@ -39,6 +38,7 @@ import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
 import com.kaisarnajar.muhasabah.ui.components.Page
+import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.PeriodChips
 import com.kaisarnajar.muhasabah.ui.components.ProgressLine
 import com.kaisarnajar.muhasabah.ui.components.QuietText
@@ -69,7 +69,7 @@ fun FitnessScreen() {
     Notices(model)
     OnVisible { model.refresh() }
     Page(
-        "Fitness", state, model::refresh, LocalNavigator.current.back, add = "Add workout" to { adding = true },
+        "Fitness", state, model::refresh, LocalNavigator.current.back, kicker = "Body", add = "Add workout" to { adding = true },
         top = { PeriodChips(filter, today, { filter = it }, years = state.value.orEmpty().map { it.date.year }) },
     ) { logs ->
         val shown = logs.filter { it.date in filter.range(today) }
@@ -102,7 +102,7 @@ private fun FitnessLog.details(): String {
 
 @Composable
 private fun Summary(summary: FitnessSummary, period: String) {
-    Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Panel(gold = true) { Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.semantics(mergeDescendants = true) {}) {
             QuietText("Active, ${period.lowercase()}")
             Text(formatMinutes(summary.minutes), style = AppTheme.type.number)
@@ -115,7 +115,7 @@ private fun Summary(summary: FitnessSummary, period: String) {
             ).forEach { (label, figure, note) ->
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                     QuietText(label)
-                    Text(figure, style = AppTheme.type.title)
+                    Text(figure, style = AppTheme.type.section)
                     QuietText(note)
                 }
             }
@@ -132,7 +132,7 @@ private fun Summary(summary: FitnessSummary, period: String) {
                 }
             }
         }
-    }
+    } }
 }
 
 @Composable

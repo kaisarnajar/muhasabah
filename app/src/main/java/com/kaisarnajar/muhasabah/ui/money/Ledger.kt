@@ -1,6 +1,6 @@
 package com.kaisarnajar.muhasabah.ui.money
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
@@ -25,8 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kaisarnajar.muhasabah.data.DebtRecord
 import com.kaisarnajar.muhasabah.data.repo.body
-import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.Loaded
+import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.Notices
 import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.asMoney
@@ -36,6 +36,7 @@ import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
 import com.kaisarnajar.muhasabah.ui.components.Page
+import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.TwoWay
 import com.kaisarnajar.muhasabah.ui.forms.AmountField
@@ -80,11 +81,11 @@ fun LedgerList(chips: @Composable () -> Unit) {
             item { Message(Icons.Rounded.Handshake, "Nobody here yet", "Add a person to keep track of what you lend and borrow.", action = "Add person") { adding = true } }
         } else {
             item {
-                Row(Modifier.padding(vertical = 20.dp)) {
+                Row(Modifier.padding(bottom = 12.dp), Arrangement.spacedBy(12.dp)) {
                     val owed = people.filter { it.netBalance.signum() > 0 }.sumOf { it.netBalance }
                     val owe = people.filter { it.netBalance.signum() < 0 }.sumOf { it.netBalance }.abs()
                     listOf(Triple("Owed to you", owed, AppTheme.colors.accent), Triple("You owe", owe, AppTheme.colors.negative)).forEach { (label, amount, color) ->
-                        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                        Panel(Modifier.weight(1f).semantics(mergeDescendants = true) {}, gold = true) {
                             QuietText(label)
                             Text(amount.asMoney(), color = color, style = AppTheme.type.figure)
                         }
@@ -115,7 +116,7 @@ fun PersonScreen(id: Int) {
     Notices(model)
     OnVisible { model.refresh() }
     Page(
-        person?.name ?: "Person", Loaded(all.value, all.savedAt, all.refreshing, all.error), model::refresh, navigator.back,
+        person?.name ?: "Person", Loaded(all.value, all.savedAt, all.refreshing, all.error), model::refresh, navigator.back, kicker = "Ledger",
         actions = { if (person != null) IconButton({ deletingPerson = true }) { Icon(Icons.Rounded.Delete, "Delete ${person.name}") } },
         add = if (person != null) "Add record" to { adding = true } else null,
     ) {
@@ -124,7 +125,7 @@ fun PersonScreen(id: Int) {
             return@Page
         }
         item {
-            Column(Modifier.padding(vertical = 16.dp).semantics(mergeDescendants = true) {}) {
+            Panel(Modifier.padding(bottom = 12.dp).semantics(mergeDescendants = true) {}, gold = true) {
                 QuietText(balanceLabel(person.netBalance))
                 Text(person.netBalance.abs().asMoney(), color = balanceColor(person.netBalance), style = AppTheme.type.number)
                 QuietText("Paid records still count, as on the website.")

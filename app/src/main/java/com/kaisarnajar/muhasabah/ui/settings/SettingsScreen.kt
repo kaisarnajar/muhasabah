@@ -134,7 +134,7 @@ fun SettingsScreen() {
                 }
             }
             GroupTitle("About")
-            ItemRow("Muhasabah ${BuildConfig.VERSION_NAME}", details = "Fonts: Young Serif, Figtree and Scheherazade New, under the SIL Open Font License.", maxLines = 3)
+            ItemRow("Muhasabah ${BuildConfig.VERSION_NAME}", details = "Fonts: Source Serif 4 and Poppins, under the SIL Open Font License, and AlQuran IndoPak by QuranWBW.", maxLines = 3)
             TextButton({ signingOut = true }, Modifier.padding(top = 16.dp)) { Text("Sign out") }
         }
     }

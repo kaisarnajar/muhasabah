@@ -26,7 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,7 +41,8 @@ import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.components.Chips
 import com.kaisarnajar.muhasabah.ui.components.Filter
 import com.kaisarnajar.muhasabah.ui.components.GroupTitle
-import com.kaisarnajar.muhasabah.ui.components.Line
+import com.kaisarnajar.muhasabah.ui.components.listItem
+import com.kaisarnajar.muhasabah.ui.components.listItemPadding
 import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
@@ -56,7 +56,6 @@ import com.kaisarnajar.muhasabah.ui.money.heading
 import com.kaisarnajar.muhasabah.ui.nav.LocalNavigator
 import com.kaisarnajar.muhasabah.ui.recordsViewModel
 import com.kaisarnajar.muhasabah.ui.theme.AppTheme
-import com.kaisarnajar.muhasabah.ui.theme.Radius
 import com.kaisarnajar.muhasabah.ui.theme.Space
 
 @Composable
@@ -82,7 +81,7 @@ fun JournalScreen() {
     )
 
     Page(
-        "Journal", state, model::refresh, LocalNavigator.current.back,
+        "Journal", state, model::refresh, LocalNavigator.current.back, kicker = "Write",
         actions = { IconButton({ searching = !searching; if (!searching) search = "" }) { Icon(Icons.Rounded.Search, "Search") } },
         add = "Write entry" to { adding = true },
         top = {
@@ -105,7 +104,6 @@ fun JournalScreen() {
             item("title-$title") { GroupTitle(title) }
             items(group, { it.id }) { entry ->
                 Entry(entry, if (showDay) entry.date.heading(today) else null, Modifier.animateItem(), { reading = entry.id }, *menu(entry))
-                Line()
             }
         }
         group("Pinned", pinned, true)
@@ -136,7 +134,7 @@ private fun label(entry: JournalEntry) = JournalCategory.valueOf(entry.category)
 @Composable
 private fun Entry(entry: JournalEntry, day: String?, modifier: Modifier, onClick: () -> Unit, vararg menu: MenuItem) {
     Row(
-        modifier.fillMaxWidth().clip(Radius.control).clickable(role = Role.Button, onClickLabel = "Read", onClick = onClick).padding(vertical = 12.dp),
+        modifier.fillMaxWidth().listItem().clickable(role = Role.Button, onClickLabel = "Read", onClick = onClick).listItemPadding(14.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             entry.heading?.let { Text(it, style = AppTheme.type.heading) }

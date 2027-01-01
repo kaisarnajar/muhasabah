@@ -43,7 +43,7 @@ import com.kaisarnajar.muhasabah.domain.status
 import com.kaisarnajar.muhasabah.ui.LocalContainer
 import com.kaisarnajar.muhasabah.ui.Notices
 import com.kaisarnajar.muhasabah.ui.OnVisible
-import com.kaisarnajar.muhasabah.ui.components.Line
+import com.kaisarnajar.muhasabah.ui.components.card
 import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
 import com.kaisarnajar.muhasabah.ui.components.Page
@@ -99,8 +99,7 @@ fun WeekendTasks(chips: @Composable () -> Unit) {
             }
         }
         items(tasks, { it.id }) { task ->
-            Line()
-            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).card().heightIn(min = 56.dp).padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Text(task.title, Modifier.weight(1f))
                     MoreMenu(task.title, MenuItem("Delete", true) { deleting = task })

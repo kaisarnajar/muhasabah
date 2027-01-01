@@ -5,7 +5,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -47,6 +46,7 @@ import com.kaisarnajar.muhasabah.ui.components.ItemRow
 import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.MoreMenu
 import com.kaisarnajar.muhasabah.ui.components.Page
+import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.PeriodChips
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SectionTitle
@@ -81,14 +81,12 @@ fun RecoveryScreen() {
     var deleting by remember { mutableStateOf<RelapseLog?>(null) }
     Notices(model)
     OnVisible { model.refresh() }
-    Page("Recovery", state, model::refresh, LocalNavigator.current.back, add = "Add log" to { adding = true }) { logs ->
+    Page("Recovery", state, model::refresh, LocalNavigator.current.back, kicker = "Body", add = "Add log" to { adding = true }) { logs ->
         val days = streakDays(logs, container.clock.now())
         val byDay = logs.groupBy { it.date.appDate() }
         val years = (byDay.keys.map { it.year } + today.year).distinct().sortedDescending()
         item {
-            Column(
-                Modifier.fillMaxWidth().padding(top = 16.dp).semantics(mergeDescendants = true) {},
-            ) {
+            Panel(Modifier.semantics(mergeDescendants = true) {}, gold = true) {
                 if (days != null && days > 0) QuietText("Clean for")
                 Text(
                     when (days) {
@@ -110,12 +108,12 @@ fun RecoveryScreen() {
             }
         }
         item {
-            Column(Modifier.padding(top = Space.group), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Panel(Modifier.padding(top = 16.dp)) { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SectionTitle("The year") { QuietText("${byDay.filterKeys { it.year == year }.values.sumOf { it.size }} logged") }
                 if (years.size > 1) Chips(years, year, { year = it }, inset = 0.dp) { "$it" }
                 Heatmap(year, today, byDay.mapValues { it.value.size })
                 QuietText("Filled squares are clean days. A ring is a day with a log.")
-            }
+            } }
         }
         item {
             SectionTitle("Logs", Modifier.padding(top = Space.group))

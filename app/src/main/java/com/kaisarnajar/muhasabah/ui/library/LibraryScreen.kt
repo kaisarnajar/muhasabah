@@ -38,6 +38,7 @@ import com.kaisarnajar.muhasabah.ui.Notices
 import com.kaisarnajar.muhasabah.ui.OnVisible
 import com.kaisarnajar.muhasabah.ui.components.Chips
 import com.kaisarnajar.muhasabah.ui.components.GroupTitle
+import com.kaisarnajar.muhasabah.ui.components.IconTile
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
 import com.kaisarnajar.muhasabah.ui.components.MenuItem
 import com.kaisarnajar.muhasabah.ui.components.Message
@@ -112,6 +113,7 @@ fun <T : Record> Library(
     Page(
         folder?.name ?: title, state, { model.refresh(); folderModel.refresh() },
         onBack = { if (folder != null) open = null else navigator.back() },
+        kicker = if (folder != null) title else "Library",
         actions = {
             if (folder == null) IconButton({ addingFolder = true }) { Icon(Icons.Rounded.CreateNewFolder, "New folder") }
             else MoreMenu(folder.name, MenuItem("Rename") { renaming = folder }, MenuItem("Delete folder", true) { deletingFolder = folder })
@@ -143,7 +145,7 @@ fun <T : Record> Library(
                 val count = described.count { it.folderId == shelf.id }
                 ItemRow(
                     shelf.name, Modifier.animateItem(), if (count == 1) "1 $one" else "$count $many", { open = shelf.id },
-                    leading = { Icon(Icons.Rounded.Folder, null, tint = AppTheme.colors.accent) },
+                    leading = { IconTile(Icons.Rounded.Folder) },
                 ) { MoreMenu(shelf.name, MenuItem("Rename") { renaming = shelf }, MenuItem("Delete folder", true) { deletingFolder = shelf }) }
             }
             if (shown.isNotEmpty()) item("unfiled") { GroupTitle("Not in a folder") }

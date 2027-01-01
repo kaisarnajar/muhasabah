@@ -58,6 +58,7 @@ import com.kaisarnajar.muhasabah.ui.components.GroupTitle
 import com.kaisarnajar.muhasabah.ui.components.ItemRow
 import com.kaisarnajar.muhasabah.ui.components.Message
 import com.kaisarnajar.muhasabah.ui.components.Page
+import com.kaisarnajar.muhasabah.ui.components.Panel
 import com.kaisarnajar.muhasabah.ui.components.PeriodChips
 import com.kaisarnajar.muhasabah.ui.components.QuietText
 import com.kaisarnajar.muhasabah.ui.components.SearchField
@@ -163,7 +164,7 @@ private fun Transactions(chips: @Composable () -> Unit) {
 
 @Composable
 private fun Summary(summary: MoneySummary, period: String) {
-    Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Panel(Modifier.padding(bottom = 16.dp), gold = true) { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.semantics(mergeDescendants = true) {}) {
             QuietText("Left over, ${period.lowercase()}")
             Text(summary.net.asMoney(), style = AppTheme.type.number)
@@ -176,7 +177,7 @@ private fun Summary(summary: MoneySummary, period: String) {
                 }
             }
         }
-    }
+    } }
 }
 
 private const val SHOWN_CATEGORIES = 5
@@ -188,7 +189,7 @@ private fun Breakdown(parts: List<CategoryShare>, selected: String?, onSelect: (
     var all by rememberSaveable { mutableStateOf(false) }
     val grow by animateFloatAsState(1f, if (AppTheme.reducedMotion) snap() else tween(600), label = "grow")
     fun shade(index: Int) = PartColors.getOrElse(index) { colors.soft }
-    Column(Modifier.padding(top = Space.group)) {
+    Panel {
         SectionTitle("Where it went") {
             if (selected != null) TextButton({ onSelect(null) }) { Text("Show all") }
         }
