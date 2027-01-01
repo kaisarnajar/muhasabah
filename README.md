@@ -107,5 +107,5 @@ Without it, the app has to be removed and installed again.
 
 ## Fonts
 
-Young Serif, Figtree and Scheherazade New, all under the SIL Open Font License. The licences are in
-[docs/licenses](docs/licenses).
+Source Serif 4 and Poppins, under the SIL Open Font License ([docs/licenses](docs/licenses)), and AlQuran IndoPak by
+QuranWBW, whose licence isn't stated.
