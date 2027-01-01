@@ -25,14 +25,15 @@ class ContrastTest {
             check("$name quiet text on $place", c.quietText, behind)
             check("$name accent on $place", c.accent, behind)
             check("$name negative on $place", c.negative, behind)
+            check("$name gold on $place", c.goldText, behind)
         }
-        listOf("text" to c.onDeep, "quiet text" to c.quietOnDeep, "lime" to c.lime).forEach { (what, color) -> check("$name $what on deep", color, c.deep) }
-        check("$name on lime", c.onLime, c.lime)
+        listOf("text" to c.onDeep, "quiet text" to c.quietOnDeep, "gold" to c.goldLight).forEach { (what, color) -> check("$name $what on deep", color, c.deep) }
+        check("$name on gold", c.onGold, c.gold)
         check("$name on soft", c.onSoft, c.soft)
         check("$name on accent", c.onAccent, c.accent)
         check("$name accent on its soft", c.accent, c.accentSoft)
         check("$name negative on its soft", c.negative, c.negativeSoft)
-        check("$name chosen chip", c.background, c.text)
+        check("$name on done", c.onDone, c.done)
     }
 
     @Test fun `light theme is readable`() = checkTheme("light", LightColors)

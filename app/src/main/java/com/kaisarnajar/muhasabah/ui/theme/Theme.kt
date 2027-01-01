@@ -43,8 +43,10 @@ object Space {
 }
 
 object Radius {
-    val control = RoundedCornerShape(14.dp)
-    val panel = RoundedCornerShape(20.dp)
+    val control = RoundedCornerShape(12.dp)
+    val panel = RoundedCornerShape(16.dp)
+    val quote = RoundedCornerShape(22.dp)
+    val band = RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
     val sheet = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 }
 
@@ -73,7 +75,7 @@ private fun AppColors.toMaterial() = (if (isDark) darkColorScheme() else lightCo
     surfaceContainer = surface,
     surfaceContainerHigh = surface,
     surfaceContainerHighest = sunken,
-    outline = quietText,
+    outline = outline,
     outlineVariant = line,
     error = negative,
     onError = if (isDark) background else surface,
